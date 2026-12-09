@@ -71,6 +71,13 @@ const UNI_SUGGESTIONS = [
   },
 ]
 
+const formatCleanText = (text) =>
+  (text || '')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/^\s*\*\s+/gm, '• ')
+    .replace(/\*/g, '')
+
 export default function App() {
   const [step, setStep] = useState('landing') // 'landing' | 'quiz' | 'results'
   const [quizData, setQuizData] = useState(null)
@@ -576,7 +583,7 @@ export default function App() {
               <div className="chat-messages">
                 {messages.map((m, idx) => (
                   <div key={idx} className={`msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}`}>
-                    <div>{m.content}</div>
+                    <div>{m.role === 'bot' ? formatCleanText(m.content) : m.content}</div>
                     {m.sources && m.sources.length > 0 && (
                       <div className="sources-wrap">
                         {m.sources.map((s, sIdx) => (

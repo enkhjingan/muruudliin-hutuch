@@ -609,20 +609,21 @@ body {
 .source-chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.77rem;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 8px;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 6px;
   background: #ffffff;
-  border: 1px solid var(--border);
-  color: var(--teal-dark);
+  border: 1px solid #e2e6ec;
+  color: #7c8794;
   text-decoration: none;
 }
 
 .source-chip:hover {
-  background: var(--teal-soft);
-  border-color: var(--teal);
+  background: #f5f7fa;
+  color: #4b5563;
+  border-color: #cbd5e1;
 }
 
 .quick-prompts {
