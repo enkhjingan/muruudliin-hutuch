@@ -16,6 +16,9 @@ import {
   Scale,
   Search,
   Database,
+  ChevronDown,
+  BarChart3,
+  BookOpen,
 } from 'lucide-react'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -31,6 +34,53 @@ const DIM_COLORS = {
 
 const EESH_SUBJECTS = ['Математик', 'Физик', 'Англи хэл', 'Нийгэм судлал', 'Биологи', 'Хими', 'Монгол хэл']
 
+const RIASEC_GROUPS_GUIDE = [
+  {
+    code: 'I',
+    tone: 'purple',
+    title: 'Судлаач ба Шинжлэх ухаан (Investigative)',
+    desc: 'Логик сэтгэлгээ, өгөгдөл шинжилгээ, код бичих болон судалгааны ажилд дуртай хүмүүс.',
+    fields: [
+      { label: 'IT & Програм', code: 'Computer & Math' },
+      { label: 'Шинжлэх ухаан', code: 'Science' },
+      { label: 'Инженерчлэл', code: 'Architecture & Engineering' },
+    ],
+  },
+  {
+    code: 'A',
+    tone: 'teal',
+    title: 'Бүтээлч ба Нийгмийн чиглэл (Artistic & Social)',
+    desc: 'Уран сэтгэмж, дизайн, багшлах болон бусдад туслах харилцааны чадвар өндөртэй хүмүүс.',
+    fields: [
+      { label: 'Урлаг & Дизайн', code: 'Arts, Media & Entertainment' },
+      { label: 'Боловсрол', code: 'Education' },
+      { label: 'Нийгмийн ажил', code: 'Community & Social Service' },
+    ],
+  },
+  {
+    code: 'E',
+    tone: 'blue',
+    title: 'Удирдагч ба Бизнес (Enterprising & Conventional)',
+    desc: 'Төсөл удирдах, санхүүгийн тооцоолол хийх, бизнес эхлүүлэх сонирхолтой хүмүүс.',
+    fields: [
+      { label: 'Бизнес & Санхүү', code: 'Business & Financial' },
+      { label: 'Менежмент', code: 'Management' },
+      { label: 'Борлуулалт', code: 'Sales' },
+    ],
+  },
+  {
+    code: 'R',
+    tone: 'amber',
+    title: 'Бодит ба Эрүүл мэнд (Realistic & Care)',
+    desc: 'Эмнэлзүй, практик техник, байгаль орчин болон эрх зүйн тодорхой чиглэлд дуртай хүмүүс.',
+    fields: [
+      { label: 'Анагаах ухаан', code: 'Healthcare Practitioners' },
+      { label: 'Хууль & Аюулгүй', code: 'Protective Service' },
+      { label: 'ХАА & Байгаль', code: 'Farming & Fishing' },
+    ],
+  },
+]
+
 const formatCleanText = (text) =>
   (text || '')
     .replace(/^#{1,6}\s*/gm, '')
@@ -39,7 +89,9 @@ const formatCleanText = (text) =>
     .replace(/\*/g, '')
 
 export default function App() {
-  const [step, setStep] = useState('landing') // 'landing' | 'quiz' | 'results'
+  const [step, setStep] = useState('landing') // 'landing' | 'quiz' | 'results' | 'types' | 'universities' | 'advisor' | 'about'
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [selectedFieldGroup, setSelectedFieldGroup] = useState('')
   const [quizData, setQuizData] = useState(null)
   const [sectionIdx, setSectionIdx] = useState(0)
   const [answers, setAnswers] = useState({})
@@ -91,7 +143,12 @@ export default function App() {
   }, [])
 
   const fetchFilteredPrograms = async (groupsOverride = null) => {
-    const groups = groupsOverride ?? prediction?.all_top_5?.map((c) => c.career_group) ?? []
+    const groups =
+      groupsOverride !== null
+        ? groupsOverride
+        : selectedFieldGroup
+        ? [selectedFieldGroup]
+        : prediction?.all_top_5?.map((c) => c.career_group) ?? []
     const cleanEesh = {}
     Object.entries(eeshScores).forEach(([k, v]) => {
       const num = parseInt(v, 10)
@@ -121,10 +178,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (step === 'results') {
+    if (step === 'results' || step === 'universities') {
       fetchFilteredPrograms()
     }
-  }, [step, ownershipFilter, cityFilter])
+  }, [step, ownershipFilter, cityFilter, selectedFieldGroup])
 
   const currentDim = DIMS[sectionIdx]
   const currentQuestions = quizData
@@ -287,40 +344,136 @@ export default function App() {
   }
 
   const openChatOnly = () => {
-    setPrediction(null)
-    setMessages([
-      {
-        role: 'bot',
-        content:
-          'Сайн байна уу! Би Монголын 13+ их, дээд сургуулийн 660 хөтөлбөр, элсэлтийн журам, ЭЕШ-ын босго онооны талаар бодит эх сурвалжтайгаар зөвлөдөг Мөрөөдлийн Хөтөч байна.',
-        sources: [],
-      },
-    ])
-    setStep('results')
+    if (messages.length === 0) {
+      setMessages([
+        {
+          role: 'bot',
+          content:
+            'Сайн байна уу! Би Монголын 13+ их, дээд сургуулийн 660 хөтөлбөр, элсэлтийн журам, ЭЕШ-ын босго онооны талаар бодит эх сурвалжтайгаар зөвлөдөг Мөрөөдлийн Хөтөч байна.',
+          sources: [],
+        },
+      ])
+    }
+    setMenuOpen(false)
+    setStep('advisor')
+  }
+
+  const navigateTo = (targetStep) => {
+    setMenuOpen(false)
+    setStep(targetStep)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <div>
-      {/* Top Navbar */}
+      {/* Top Navbar (16Personalities multi-page + mega-dropdown style) */}
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand" onClick={() => setStep('landing')}>
+          <div className="brand" onClick={() => navigateTo('landing')}>
             <div className="brand-dot">
               <Compass size={19} />
             </div>
             <span>Мөрөөдлийн Хөтөч</span>
           </div>
-          {step !== 'landing' && (
-            <button
-              className="btn btn-ghost"
-              onClick={() => {
-                setStep('landing')
-                setSectionIdx(0)
-              }}
+
+          <nav className="nav-links">
+            <div className="nav-item">
+              <button
+                className={`nav-btn ${step === 'quiz' ? 'active' : ''}`}
+                onClick={() => navigateTo('quiz')}
+              >
+                Мэргэжлийн сорил
+              </button>
+            </div>
+
+            <div
+              className="nav-item"
+              onMouseEnter={() => setMenuOpen(true)}
+              onMouseLeave={() => setMenuOpen(false)}
             >
-              <RotateCcw size={15} /> Эхлэл рүү
-            </button>
-          )}
+              <button
+                className={`nav-btn ${step === 'types' ? 'active' : ''}`}
+                onClick={() => navigateTo('types')}
+              >
+                Хэв шинж & Чиглэл <ChevronDown size={15} />
+              </button>
+
+              {menuOpen && (
+                <div className="mega-menu">
+                  {RIASEC_GROUPS_GUIDE.map((grp) => (
+                    <div key={grp.code} className="mega-group">
+                      <div className="mega-group-title">{grp.title}</div>
+                      <div className="mega-group-desc">{grp.desc}</div>
+                      <div className="mega-pills">
+                        {grp.fields.map((f) => (
+                          <button
+                            key={f.code}
+                            className={`mega-pill ${grp.tone}`}
+                            onClick={() => {
+                              setSelectedFieldGroup(f.code)
+                              navigateTo('universities')
+                            }}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="nav-item">
+              <button
+                className={`nav-btn ${step === 'universities' ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedFieldGroup('')
+                  navigateTo('universities')
+                }}
+              >
+                Их сургуулиуд
+              </button>
+            </div>
+
+            <div className="nav-item">
+              <button
+                className={`nav-btn ${step === 'advisor' ? 'active' : ''}`}
+                onClick={openChatOnly}
+              >
+                AI Зөвлөх
+              </button>
+            </div>
+
+            <div className="nav-item">
+              <button
+                className={`nav-btn ${step === 'about' ? 'active' : ''}`}
+                onClick={() => navigateTo('about')}
+              >
+                Төслийн тухай
+              </button>
+            </div>
+          </nav>
+
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {prediction ? (
+              <button
+                className="btn btn-teal btn-sm"
+                style={{ borderRadius: 999, padding: '8px 16px' }}
+                onClick={() => navigateTo('results')}
+              >
+                Миний үр дүн ({prediction.holland_code})
+              </button>
+            ) : (
+              <button
+                className="btn btn-teal btn-sm"
+                style={{ borderRadius: 999, padding: '8px 16px' }}
+                onClick={() => navigateTo('quiz')}
+              >
+                Сорил өгөх
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -362,28 +515,371 @@ export default function App() {
           </section>
 
           <section className="hero-cards">
-            <div className="hero-card">
-              <div className="hero-card-icon" style={{ background: '#eaf6f1', color: '#33a474' }}>
-                <Clock size={22} />
-              </div>
-              <h3>1. RIASEC Сорил + ML</h3>
+            <div className="hero-card" style={{ cursor: 'pointer' }} onClick={() => navigateTo('quiz')}>
+              <span className="step-badge" style={{ background: '#eaf6f1', color: '#28885f' }}>
+                АЛХАМ 1
+              </span>
+              <h3>RIASEC Сорил бөглөх</h3>
               <p>48 энгийн асуултаар сонирхлоо тодорхойлж, O*NET өгөгдлөөс Top-3 чиглэл гаргана.</p>
             </div>
-            <div className="hero-card">
-              <div className="hero-card-icon" style={{ background: '#f3edf6', color: '#88619a' }}>
-                <GraduationCap size={22} />
-              </div>
-              <h3>2. ЭЕШ Шүүлтүүр & Харьцуулалт</h3>
+            <div
+              className="hero-card"
+              style={{ cursor: 'pointer' }}
+              onClick={() => navigateTo('universities')}
+            >
+              <span className="step-badge" style={{ background: '#ebf5f8', color: '#2e7992' }}>
+                АЛХАМ 2
+              </span>
+              <h3>ЭЕШ Шүүлтүүр & Харьцуулалт</h3>
               <p>13 сургуулийн 660 хөтөлбөрөөс ЭЕШ оноогоороо тэнцэх эсэхээ шалгаж харьцуулна.</p>
             </div>
-            <div className="hero-card">
-              <div className="hero-card-icon" style={{ background: '#ebf5f8', color: '#4298b4' }}>
-                <Map size={22} />
-              </div>
-              <h3>3. AI Замын Зураг & Чатбот</h3>
+            <div className="hero-card" style={{ cursor: 'pointer' }} onClick={openChatOnly}>
+              <span className="step-badge" style={{ background: '#f3edf6', color: '#6c487d' }}>
+                АЛХАМ 3
+              </span>
+              <h3>AI Замын Зураг & Чатбот</h3>
               <p>Албан ёсны эх сурвалжтай зөвлөгөө болон 4 шатлалт хөгжлийн төлөвлөгөө авна.</p>
             </div>
           </section>
+        </div>
+      )}
+
+      {/* DEDICATED PAGE: TYPES & FIELDS DIRECTORY */}
+      {step === 'types' && (
+        <div className="ce-section">
+          <h1 className="ce-section-title" style={{ fontSize: '1.9rem' }}>
+            Мэргэжлийн Хэв Шинж ба Чиглэлийн Лавлах
+          </h1>
+          <p className="ce-section-sub">
+            Жон Холландын RIASEC 6 төрөл болон тэдгээрт харгалзах гол мэргэжлийн чиглэлүүдтэй
+            танилцаад шууд хөтөлбөрүүдийг нь шүүж хараарай.
+          </p>
+
+          <div className="ce-match-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+            {RIASEC_GROUPS_GUIDE.map((grp) => (
+              <div key={grp.code} className="card">
+                <div className="mega-group-title" style={{ fontSize: '1.08rem' }}>
+                  {grp.title}
+                </div>
+                <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: '6px 0 14px' }}>
+                  {grp.desc}
+                </p>
+                <div className="mega-pills">
+                  {grp.fields.map((f) => (
+                    <button
+                      key={f.code}
+                      className={`mega-pill ${grp.tone}`}
+                      onClick={() => {
+                        setSelectedFieldGroup(f.code)
+                        navigateTo('universities')
+                      }}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* DEDICATED PAGE: UNIVERSITIES & 660 PROGRAMS */}
+      {step === 'universities' && (
+        <div className="ce-section">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+            <div>
+              <h1 className="ce-section-title" style={{ fontSize: '1.8rem' }}>
+                Монголын Их, Дээд Сургуулиуд & Хөтөлбөрийн Сан
+              </h1>
+              <p className="ce-section-sub" style={{ marginBottom: 0 }}>
+                {selectedFieldGroup
+                  ? `Сонгосон чиглэл: ${selectedFieldGroup} · `
+                  : ''}
+                Нийт {stats?.schools_count || 13} сургуулийн {stats?.programs_count || 660} хөтөлбөр (Олдсон: {programsTotal})
+              </p>
+            </div>
+            {selectedFieldGroup && (
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => setSelectedFieldGroup('')}
+              >
+                Бүх чиглэлийг харах
+              </button>
+            )}
+          </div>
+
+          <div className="ce-uni-box">
+            <div className="filter-panel">
+              <div className="filter-row">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 200 }}>
+                  <Search size={16} color="#6c7782" />
+                  <input
+                    className="filter-input"
+                    style={{ width: '100%' }}
+                    placeholder="Сургууль эсвэл хөтөлбөр хайх (ж.нь МУИС, програм)..."
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                  />
+                </div>
+                <select
+                  className="filter-select"
+                  value={ownershipFilter}
+                  onChange={(e) => setOwnershipFilter(e.target.value)}
+                >
+                  <option value="Бүгд">Өмч: Бүгд</option>
+                  <option value="Төрийн өмчит">Төрийн өмчит</option>
+                  <option value="Хувийн">Хувийн</option>
+                </select>
+                <select
+                  className="filter-select"
+                  value={cityFilter}
+                  onChange={(e) => setCityFilter(e.target.value)}
+                >
+                  <option value="Бүгд">Байршил: Бүгд</option>
+                  <option value="Улаанбаатар">Улаанбаатар</option>
+                  <option value="Орон нутаг">Орон нутаг</option>
+                </select>
+                <button
+                  className="btn btn-teal btn-sm"
+                  style={{ borderRadius: 10, padding: '9px 16px' }}
+                  onClick={() => fetchFilteredPrograms()}
+                >
+                  Шүүх
+                </button>
+              </div>
+
+              <div className="eesh-grid">
+                {EESH_SUBJECTS.map((sub) => (
+                  <div key={sub} className="eesh-item">
+                    <span>{sub} (ЭЕШ)</span>
+                    <input
+                      type="number"
+                      min="200"
+                      max="800"
+                      placeholder="ж.нь 600"
+                      value={eeshScores[sub] || ''}
+                      onChange={(e) =>
+                        setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ce-uni-grid">
+              {programs.map((p) => {
+                const isCompared = compareList.some((c) => c.id === p.id)
+                return (
+                  <div key={p.id} className="ce-uni-card">
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--teal-dark)' }}>
+                          {p.school} · {p.ownership}
+                        </span>
+                        {p.eligible === true && <span className="elig-badge elig-yes">✓ Тэнцэнэ</span>}
+                        {p.eligible === false && <span className="elig-badge elig-no">Оноо/хичээл дутуу</span>}
+                      </div>
+                      <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: 4 }}>{p.program_name}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
+                        {p.career_group_mn} · Босго: {p.min_score ? `${p.min_score}+` : 'Шалгах'}
+                      </div>
+                      <div className="ce-uni-tags">
+                        {(p.subjects || []).slice(0, 4).map((s) => (
+                          <span key={s} className="ce-uni-tag">{s}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        style={{
+                          borderColor: isCompared ? 'var(--teal)' : undefined,
+                          background: isCompared ? 'var(--teal-soft)' : undefined,
+                        }}
+                        onClick={() => toggleCompare(p)}
+                      >
+                        <Scale size={13} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
+                      </button>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          navigateTo('advisor')
+                          handleGenerateRoadmap(p)
+                        }}
+                      >
+                        <Map size={13} /> Замын зураг
+                      </button>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          navigateTo('advisor')
+                          sendChat(`${p.school}-ийн "${p.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
+                        }}
+                      >
+                        <MessageCircle size={13} /> Асуух
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {compareList.length > 0 && (
+              <div className="compare-table-wrap">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
+                  <strong>Хөтөлбөр харьцуулалт ({compareList.length}/3)</strong>
+                  <button className="quick-btn" onClick={() => setCompareList([])} style={{ padding: '4px 10px' }}>Цэвэрлэх</button>
+                </div>
+                <table className="compare-table">
+                  <tbody>
+                    <tr><th>Сургууль</th>{compareList.map((c) => <td key={c.id}><strong>{c.school}</strong> ({c.city})</td>)}</tr>
+                    <tr><th>Хөтөлбөр</th>{compareList.map((c) => <td key={c.id}>{c.program_name}</td>)}</tr>
+                    <tr><th>Босго оноо</th>{compareList.map((c) => <td key={c.id}>{c.min_score ? `${c.min_score}+` : 'Албан сайтаас'}</td>)}</tr>
+                    <tr><th>Шаардах ЭЕШ</th>{compareList.map((c) => <td key={c.id}>{(c.subjects || []).join(', ') || '—'}</td>)}</tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* DEDICATED PAGE: AI ADVISOR & ROADMAP */}
+      {step === 'advisor' && (
+        <div className="ce-section">
+          <h1 className="ce-section-title" style={{ fontSize: '1.8rem' }}>
+            Мөрөөдлийн Хөтөч AI — Зөвлөх & Замын Зураг
+          </h1>
+          <p className="ce-section-sub">
+            Монголын их сургуулиудын албан ёсны баримт бичгээс эх сурвалжтай хариулт авч,
+            өөрийн хөгжлийн замын зургаа үүсгээрэй.
+          </p>
+
+          <div className="chat-card" style={{ marginBottom: 24 }}>
+            <div className="chat-messages">
+              {messages.map((m, idx) => (
+                <div key={idx} className={`msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}`}>
+                  <div>{m.role === 'bot' ? formatCleanText(m.content) : m.content}</div>
+                  {m.sources && m.sources.length > 0 && (
+                    <div className="sources-wrap">
+                      {m.sources.map((s, sIdx) => (
+                        <a key={sIdx} href={s.source_url || '#'} target="_blank" rel="noreferrer" className="source-chip">
+                          <span>[{sIdx + 1}] {s.school}</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+              {chatLoading && <div className="msg msg-bot" style={{ opacity: 0.7 }}>Эх сурвалжуудаас хайж хариулт бэлдэж байна...</div>}
+            </div>
+
+            <div className="quick-prompts">
+              {[
+                'МУИС-ийн тооцоолсон оноог яаж боддог вэ?',
+                'ШУТИС-ийн босго оноо ба IT хөтөлбөрүүд?',
+                'АШУҮИС-ийн тэтгэлэг ба элсэлтийн шалгалт?',
+                'СЭЗИС-ийн англи хэлний шаардлага?',
+              ].map((q) => (
+                <button key={q} className="quick-btn" onClick={() => sendChat(q)}>{q}</button>
+              ))}
+            </div>
+
+            <form className="chat-input-row" onSubmit={(e) => { e.preventDefault(); sendChat() }}>
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Их сургууль, хөтөлбөр, ЭЕШ-ын талаар асуугаарай..."
+              />
+              <button className="btn btn-teal" type="submit" style={{ padding: '12px 18px' }} disabled={chatLoading || !chatInput.trim()}>
+                <Send size={17} />
+              </button>
+            </form>
+          </div>
+
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <h3 style={{ margin: '0 0 4px' }}>AI Хөгжлийн Замын Зураг</h3>
+                <div style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>
+                  {roadmap ? `Сонгосон чиглэл: ${roadmap.target}` : '4 шатлалт хөгжлийн төлөвлөгөө үүсгэх'}
+                </div>
+              </div>
+              <button className="btn btn-teal btn-sm" style={{ borderRadius: 999, padding: '10px 18px' }} disabled={roadmapLoading} onClick={() => handleGenerateRoadmap(null)}>
+                <Map size={15} /> {roadmapLoading ? 'Үүсгэж байна...' : 'Замын зураг гаргах'}
+              </button>
+            </div>
+            {roadmap && (
+              <div className="roadmap-grid">
+                {roadmap.steps.map((st, idx) => (
+                  <div key={idx} className="roadmap-card">
+                    <div style={{ fontSize: '0.76rem', fontWeight: 800, color: 'var(--teal-dark)' }}>{st.step}</div>
+                    <h4 style={{ margin: '6px 0 0' }}>{st.title}</h4>
+                    <ul>{(st.items || []).map((it, i) => <li key={i}>{it}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* DEDICATED PAGE: ABOUT, ML METRICS & ETHICS */}
+      {step === 'about' && (
+        <div className="ce-section">
+          <h1 className="ce-section-title" style={{ fontSize: '1.9rem' }}>
+            Төслийн тухай: Архитектур, Өгөгдөл ба Ёс зүй
+          </h1>
+          <p className="ce-section-sub">
+            AI Changemakers 100x100 · 6-р баг (Түвшин C: ML + GenAI)
+          </p>
+
+          <div className="ce-match-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', marginBottom: 24 }}>
+            <div className="card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <BarChart3 size={20} color="#33a474" />
+                <h3 style={{ margin: 0 }}>ML Загварын Үнэлгээ</h3>
+              </div>
+              <p style={{ fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.5 }}>
+                O*NET (923 бодит мэргэжлийн RIASEC профайл, 21 салбар) дээр 3 загвар харьцуулсан:
+              </p>
+              <ul style={{ fontSize: '0.88rem', paddingLeft: 18, lineHeight: 1.7 }}>
+                <li><strong>Random Forest (Шилдэг):</strong> Accuracy 61.1%, F1 60.0%</li>
+                <li><strong>Logistic Regression:</strong> Accuracy 57.3%, F1 57.9%</li>
+                <li><strong>MLP (Neural Net):</strong> Accuracy 53.5%, F1 47.2%</li>
+              </ul>
+            </div>
+
+            <div className="card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <BookOpen size={20} color="#4298b4" />
+                <h3 style={{ margin: 0 }}>GenAI + RAG Шалгалт</h3>
+              </div>
+              <p style={{ fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.5 }}>
+                Монголын 19 их сургуулийн болон албан ёсны 26 баримтаас 77 хэсэг (Gemini Embedding API) үүсгэсэн.
+              </p>
+              <ul style={{ fontSize: '0.88rem', paddingLeft: 18, lineHeight: 1.7 }}>
+                <li><strong>20 тест асуултын шалгалт:</strong> 20/20 (100%) эх сурвалж оноолт</li>
+                <li><strong>Хөтөлбөрийн сан:</strong> 13 сургуулийн 660 хөтөлбөр</li>
+              </ul>
+            </div>
+
+            <div className="card">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Database size={20} color="#88619a" />
+                <h3 style={{ margin: 0 }}>Ёс зүй ба Хариуцлагатай AI</h3>
+              </div>
+              <ul style={{ fontSize: '0.88rem', paddingLeft: 18, lineHeight: 1.6, color: 'var(--muted)' }}>
+                <li>Нэр, утас, регистрийн дугаар зэрэг хувийн мэдээлэл цуглуулдаггүй.</li>
+                <li>Судалгааны түүврийг зөвхөн 18+ насны зөвшөөрлөөр хадгална.</li>
+                <li>Гадаад өгөгдлийн bias-ийг Монголын албан ёсны эх сурвалжтай RAG-аар тэнцвэржүүлсэн.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       )}
 
