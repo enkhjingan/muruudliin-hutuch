@@ -24,59 +24,132 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const DIMS = ['R', 'I', 'A', 'S', 'E', 'C']
 const DIM_COLORS = {
-  R: '#74C365',
-  I: '#1E488F',
-  A: '#00804C',
-  S: '#001F3F',
-  E: '#DBE64C',
-  C: '#4b5d70',
+  R: '#7692FF',
+  I: '#4767DB',
+  A: '#3A3A7B',
+  S: '#161E38',
+  E: '#A3B1E4',
+  C: '#5c6584',
 }
 
 const EESH_SUBJECTS = ['Математик', 'Физик', 'Англи хэл', 'Нийгэм судлал', 'Биологи', 'Хими', 'Монгол хэл']
+
+const INTERACTIVE_FIELDS = [
+  {
+    id: 'I',
+    title: 'IT & Дата',
+    sub: 'Програм, AI, Шинжлэх ухаан',
+    color: '#4767DB',
+    soft: '#eaeefe',
+    group: 'Computer & Math',
+    eesh: 'Математик · Физик',
+    schools: ['МУИС', 'ШУТИС', 'СЭЗИС'],
+    stats: { R: 55, I: 95, A: 60, S: 45, E: 50, C: 75 },
+  },
+  {
+    id: 'A',
+    title: 'Урлаг & Дизайн',
+    sub: 'График, Медиа, Архитектур',
+    color: '#3A3A7B',
+    soft: '#ececf8',
+    group: 'Arts, Media & Entertainment',
+    eesh: 'Ур чадвар · Монгол хэл',
+    schools: ['СУИС', 'СИТИ', 'ШУТИС'],
+    stats: { R: 45, I: 60, A: 96, S: 65, E: 55, C: 40 },
+  },
+  {
+    id: 'E',
+    title: 'Бизнес & Санхүү',
+    sub: 'Санхүү, Маркетинг, Менежмент',
+    color: '#161E38',
+    soft: '#e8ecf6',
+    group: 'Business & Financial',
+    eesh: 'Математик · Англи хэл',
+    schools: ['СЭЗИС', 'МУИС', 'Мандах'],
+    stats: { R: 35, I: 65, A: 50, S: 70, E: 95, C: 85 },
+  },
+  {
+    id: 'S',
+    title: 'Боловсрол & Нийгэм',
+    sub: 'Багш, Сэтгэл судлал, Харилцаа',
+    color: '#4767DB',
+    soft: '#eaeefe',
+    group: 'Education',
+    eesh: 'Нийгэм судлал · Монгол хэл',
+    schools: ['МУБИС', 'МУИС', 'ОТИС'],
+    stats: { R: 35, I: 60, A: 70, S: 96, E: 65, C: 55 },
+  },
+  {
+    id: 'R',
+    title: 'Инженер & Техник',
+    sub: 'Барилга, Эрчим хүч, Уул уурхай',
+    color: '#3A3A7B',
+    soft: '#ececf8',
+    group: 'Architecture & Engineering',
+    eesh: 'Математик · Физик',
+    schools: ['ШУТИС', 'МГТИС', 'МУИС'],
+    stats: { R: 94, I: 82, A: 50, S: 40, E: 50, C: 70 },
+  },
+  {
+    id: 'C',
+    title: 'Анагаах & Эрүүл мэнд',
+    sub: 'Эмч, Эм зүй, Био-анагаах',
+    color: '#161E38',
+    soft: '#e8ecf6',
+    group: 'Healthcare Practitioners',
+    eesh: 'Биологи · Хими',
+    schools: ['АШУҮИС', 'Этүгэн', 'МУИС'],
+    stats: { R: 65, I: 90, A: 35, S: 88, E: 45, C: 75 },
+  },
+]
 
 const RIASEC_GROUPS_GUIDE = [
   {
     code: 'I',
     tone: 'purple',
-    title: 'Судлаач ба Шинжлэх ухаан (Investigative)',
+    bandClass: 'band-purple',
+    title: 'Судлаач ба Шинжлэх ухаан',
     desc: 'Логик сэтгэлгээ, өгөгдөл шинжилгээ, код бичих болон судалгааны ажилд дуртай хүмүүс.',
     fields: [
-      { label: 'IT & Програм', code: 'Computer & Math' },
-      { label: 'Шинжлэх ухаан', code: 'Science' },
-      { label: 'Инженерчлэл', code: 'Architecture & Engineering' },
+      { label: 'IT & Програм', code: 'Computer & Math', riasec: 'I · C · R', short: 'Код, AI, систем бүтээх сэтгэлгээтэй шинжээч.' },
+      { label: 'Шинжлэх ухаан', code: 'Science', riasec: 'I · R · S', short: 'Учир шалтгааныг судалж, баримтаар нотлогч.' },
+      { label: 'Инженерчлэл', code: 'Architecture & Engineering', riasec: 'R · I · A', short: 'Бодит бүтэц, техник шийдэл зохион бүтээгч.' },
     ],
   },
   {
     code: 'A',
     tone: 'teal',
-    title: 'Бүтээлч ба Нийгмийн чиглэл (Artistic & Social)',
+    bandClass: 'band-blue',
+    title: 'Бүтээлч ба Нийгэм',
     desc: 'Уран сэтгэмж, дизайн, багшлах болон бусдад туслах харилцааны чадвар өндөртэй хүмүүс.',
     fields: [
-      { label: 'Урлаг & Дизайн', code: 'Arts, Media & Entertainment' },
-      { label: 'Боловсрол', code: 'Education' },
-      { label: 'Нийгмийн ажил', code: 'Community & Social Service' },
+      { label: 'Урлаг & Дизайн', code: 'Arts, Media & Entertainment', riasec: 'A · I · S', short: 'Гоо зүй, дүрслэл, шинэ санааг бүтээгч.' },
+      { label: 'Боловсрол', code: 'Education', riasec: 'S · A · I', short: 'Бусдыг сургаж, чиглүүлж хөгжүүлэгч.' },
+      { label: 'Нийгмийн ажил', code: 'Community & Social Service', riasec: 'S · E · A', short: 'Хүмүүсийг ойлгож, дэмжлэг үзүүлэгч.' },
     ],
   },
   {
     code: 'E',
     tone: 'blue',
-    title: 'Удирдагч ба Бизнес (Enterprising & Conventional)',
+    bandClass: 'band-cream',
+    title: 'Удирдагч ба Бизнес',
     desc: 'Төсөл удирдах, санхүүгийн тооцоолол хийх, бизнес эхлүүлэх сонирхолтой хүмүүс.',
     fields: [
-      { label: 'Бизнес & Санхүү', code: 'Business & Financial' },
-      { label: 'Менежмент', code: 'Management' },
-      { label: 'Борлуулалт', code: 'Sales' },
+      { label: 'Бизнес & Санхүү', code: 'Business & Financial', riasec: 'C · E · I', short: 'Тооцоолол, хөрөнгө оруулалт, эдийн засагч.' },
+      { label: 'Менежмент', code: 'Management', riasec: 'E · C · S', short: 'Багийг манлайлж, зорилгод хүргэгч.' },
+      { label: 'Борлуулалт', code: 'Sales', riasec: 'E · S · A', short: 'Харилцаа тогтоож, үнэ цэнэ хүргэгч.' },
     ],
   },
   {
     code: 'R',
     tone: 'amber',
-    title: 'Бодит ба Эрүүл мэнд (Realistic & Care)',
+    bandClass: 'band-white',
+    title: 'Бодит ба Эрүүл мэнд',
     desc: 'Эмнэлзүй, практик техник, байгаль орчин болон эрх зүйн тодорхой чиглэлд дуртай хүмүүс.',
     fields: [
-      { label: 'Анагаах ухаан', code: 'Healthcare Practitioners' },
-      { label: 'Хууль & Аюулгүй', code: 'Protective Service' },
-      { label: 'ХАА & Байгаль', code: 'Farming & Fishing' },
+      { label: 'Анагаах ухаан', code: 'Healthcare Practitioners', riasec: 'I · S · R', short: 'Хүний эрүүл мэндийг хамгаалах эмч, судлаач.' },
+      { label: 'Хууль & Аюулгүй', code: 'Protective Service', riasec: 'E · C · R', short: 'Шударга ёс, дүрэм журмыг сахиулагч.' },
+      { label: 'ХАА & Байгаль', code: 'Farming & Fishing', riasec: 'R · I · C', short: 'Байгаль орчин, хөдөө аж ахуйн бүтээгч.' },
     ],
   },
 ]
@@ -88,10 +161,80 @@ const formatCleanText = (text) =>
     .replace(/^\s*\*\s+/gm, '• ')
     .replace(/\*/g, '')
 
+function RiasecRadar({ stats, activeDim }) {
+  const cx = 130
+  const cy = 120
+  const rMax = 84
+  const angles = DIMS.map((_, i) => (-90 + i * 60) * (Math.PI / 180))
+
+  const getPoint = (valPct, idx) => {
+    const r = (valPct / 100) * rMax
+    return [cx + r * Math.cos(angles[idx]), cy + r * Math.sin(angles[idx])]
+  }
+
+  const polyPoints = DIMS.map((d, i) => getPoint(stats[d] || 50, i).join(',')).join(' ')
+
+  return (
+    <svg viewBox="0 0 260 245" style={{ width: '100%', maxWidth: 260, display: 'block', margin: '0 auto' }}>
+      {[0.33, 0.66, 1].map((scale, sIdx) => {
+        const ring = DIMS.map((_, i) => getPoint(scale * 100, i).join(',')).join(' ')
+        return (
+          <polygon
+            key={sIdx}
+            points={ring}
+            fill="none"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="1"
+          />
+        )
+      })}
+      {DIMS.map((d, i) => {
+        const [x, y] = getPoint(100, i)
+        const [lx, ly] = getPoint(122, i)
+        return (
+          <g key={d}>
+            <line x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
+            <text
+              x={lx}
+              y={ly + 4}
+              textAnchor="middle"
+              fill={d === activeDim ? '#A3B1E4' : 'rgba(255,255,255,0.78)'}
+              fontSize="12"
+              fontWeight={d === activeDim ? '900' : '600'}
+            >
+              {d}
+            </text>
+          </g>
+        )
+      })}
+      <polygon
+        points={polyPoints}
+        fill="rgba(118, 146, 255, 0.38)"
+        stroke="#A3B1E4"
+        strokeWidth="2.5"
+      />
+      {DIMS.map((d, i) => {
+        const [px, py] = getPoint(stats[d] || 50, i)
+        return (
+          <circle
+            key={d}
+            cx={px}
+            cy={py}
+            r={d === activeDim ? 5.5 : 3.5}
+            fill={d === activeDim ? '#ffffff' : '#A3B1E4'}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
 export default function App() {
   const [step, setStep] = useState('landing') // 'landing' | 'quiz' | 'results' | 'types' | 'universities' | 'advisor' | 'about'
   const [menuOpen, setMenuOpen] = useState(false)
   const [selectedFieldGroup, setSelectedFieldGroup] = useState('')
+  const [activeFieldIdx, setActiveFieldIdx] = useState(0)
+  const [groupedPrograms, setGroupedPrograms] = useState([])
   const [quizData, setQuizData] = useState(null)
   const [sectionIdx, setSectionIdx] = useState(0)
   const [answers, setAnswers] = useState({})
@@ -106,6 +249,7 @@ export default function App() {
   const [cityFilter, setCityFilter] = useState('Бүгд')
   const [searchText, setSearchText] = useState('')
   const [eeshScores, setEeshScores] = useState({})
+  const [showEeshPanel, setShowEeshPanel] = useState(false)
 
   // 2. Side-by-side comparison state (max 3)
   const [compareList, setCompareList] = useState([])
@@ -182,6 +326,16 @@ export default function App() {
       fetchFilteredPrograms()
     }
   }, [step, ownershipFilter, cityFilter, selectedFieldGroup])
+
+  useEffect(() => {
+    if (step === 'landing') {
+      const grp = INTERACTIVE_FIELDS[activeFieldIdx].group
+      fetch(`${API_URL}/programs/grouped?career_group=${encodeURIComponent(grp)}&limit=9`)
+        .then((r) => r.json())
+        .then((d) => setGroupedPrograms(d.items || []))
+        .catch(() => setGroupedPrograms([]))
+    }
+  }, [step, activeFieldIdx])
 
   const currentDim = DIMS[sectionIdx]
   const currentQuestions = quizData
@@ -370,8 +524,8 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand" onClick={() => navigateTo('landing')}>
-            <div className="brand-dot">
-              <Compass size={19} />
+            <div className="brand-dot" style={{ background: 'transparent', padding: 0 }}>
+              <img src="/logo.svg" alt="Мөрөөдлийн Хөтөч" style={{ width: 34, height: 34, display: 'block' }} />
             </div>
             <span>Мөрөөдлийн Хөтөч</span>
           </div>
@@ -403,7 +557,6 @@ export default function App() {
                   {RIASEC_GROUPS_GUIDE.map((grp) => (
                     <div key={grp.code} className="mega-group">
                       <div className="mega-group-title">{grp.title}</div>
-                      <div className="mega-group-desc">{grp.desc}</div>
                       <div className="mega-pills">
                         {grp.fields.map((f) => (
                           <button
@@ -488,138 +641,265 @@ export default function App() {
         </div>
       )}
 
-      {/* LANDING */}
+      {/* LANDING (SpecialtyCoffee-inspired: minimal text, visual, interactive scroll) */}
       {step === 'landing' && (
         <div>
-          <section className="hero-banner">
-            <h1>Өөрт тохирох мэргэжил ба Монголын их сургуулиа ол</h1>
-            <p>
-              RIASEC 48 асуулттай сорил, ML таамаглал, 660 бодит хөтөлбөрийн ЭЕШ-ын шүүлтүүр болон
-              AI замын зураг бүхий цогц зөвлөх систем.
-            </p>
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button
-                className="btn btn-white"
-                disabled={!quizData}
-                onClick={() => {
-                  setSectionIdx(0)
-                  setStep('quiz')
-                }}
-              >
-                Сорил эхлүүлэх <ArrowRight size={18} />
-              </button>
-              <button className="btn btn-outline" onClick={openChatOnly}>
-                <MessageCircle size={18} /> Шууд AI & Хөтөлбөр харах
-              </button>
+          <section className="ed-hero">
+            <div>
+              <div className="ed-kicker">
+                <Sparkles size={14} /> AI МЭРГЭЖЛИЙН ЧИГ БАРИМЖАА
+              </div>
+              <h1>
+                Ирээдүйн мэргэжлээ <span>ухаалгаар</span> сонго.
+              </h1>
+              <p className="ed-sub">
+                48 асуулттай RIASEC сорил, ML таамаглал болон Монголын 13 их сургуулийн 660
+                хөтөлбөрийг нэг дор.
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-teal"
+                  disabled={!quizData}
+                  onClick={() => navigateTo('quiz')}
+                >
+                  Сорил эхлүүлэх <ArrowRight size={18} />
+                </button>
+                <button className="btn btn-ghost" onClick={() => navigateTo('universities')}>
+                  Хөтөлбөрүүд шүүх
+                </button>
+              </div>
+            </div>
+
+            {/* Visual Interactive Radar Preview Card */}
+            <div className="ed-visual-orb">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 700, opacity: 0.85, letterSpacing: '0.06em' }}>
+                  RIASEC ПРОФАЙЛ
+                </span>
+                <span
+                  style={{
+                    background: '#A3B1E4',
+                    color: '#161E38',
+                    padding: '4px 10px',
+                    borderRadius: 999,
+                    fontSize: '0.74rem',
+                    fontWeight: 800,
+                  }}
+                >
+                  {INTERACTIVE_FIELDS[activeFieldIdx].title}
+                </span>
+              </div>
+
+              <RiasecRadar
+                stats={INTERACTIVE_FIELDS[activeFieldIdx].stats}
+                activeDim={INTERACTIVE_FIELDS[activeFieldIdx].id}
+              />
             </div>
           </section>
 
-          <section className="hero-cards">
-            <div className="hero-card" style={{ cursor: 'pointer' }} onClick={() => navigateTo('quiz')}>
-              <span className="step-badge" style={{ background: '#eaf6f1', color: '#28885f' }}>
-                АЛХАМ 1
-              </span>
-              <h3>RIASEC Сорил бөглөх</h3>
-              <p>48 энгийн асуултаар сонирхлоо тодорхойлж, O*NET өгөгдлөөс Top-3 чиглэл гаргана.</p>
+          {/* Visual Big Numbers Strip */}
+          <section className="ed-stat-strip">
+            <div className="ed-stat-box">
+              <div className="ed-stat-num">48</div>
+              <div className="ed-stat-lbl">RIASEC асуулт</div>
             </div>
-            <div
-              className="hero-card"
-              style={{ cursor: 'pointer' }}
-              onClick={() => navigateTo('universities')}
-            >
-              <span className="step-badge" style={{ background: '#ebf5f8', color: '#2e7992' }}>
-                АЛХАМ 2
-              </span>
-              <h3>ЭЕШ Шүүлтүүр & Харьцуулалт</h3>
-              <p>13 сургуулийн 660 хөтөлбөрөөс ЭЕШ оноогоороо тэнцэх эсэхээ шалгаж харьцуулна.</p>
+            <div className="ed-stat-box">
+              <div className="ed-stat-num" style={{ color: 'var(--teal)' }}>660</div>
+              <div className="ed-stat-lbl">Бодит хөтөлбөр</div>
             </div>
-            <div className="hero-card" style={{ cursor: 'pointer' }} onClick={openChatOnly}>
-              <span className="step-badge" style={{ background: '#f3edf6', color: '#6c487d' }}>
-                АЛХАМ 3
-              </span>
-              <h3>AI Замын Зураг & Чатбот</h3>
-              <p>Албан ёсны эх сурвалжтай зөвлөгөө болон 4 шатлалт хөгжлийн төлөвлөгөө авна.</p>
+            <div className="ed-stat-box">
+              <div className="ed-stat-num" style={{ color: 'var(--blue)' }}>13+</div>
+              <div className="ed-stat-lbl">Монгол их сургууль</div>
             </div>
+            <div className="ed-stat-box">
+              <div className="ed-stat-num">923</div>
+              <div className="ed-stat-lbl">O*NET профайл</div>
+            </div>
+          </section>
+
+          {/* Interactive Career Explorer Showcase */}
+          <section className="ed-explorer">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <h2 className="ce-section-title" style={{ fontSize: '1.65rem' }}>
+                  Чиглэлүүдээ дарж сонирхоод үз
+                </h2>
+                <p className="ce-section-sub" style={{ marginBottom: 0 }}>
+                  Салбар бүрийн онцлог, шаардах ЭЕШ болон гол сургуулиудыг шууд харна уу
+                </p>
+              </div>
+              <button className="btn btn-ghost btn-sm" onClick={() => navigateTo('types')}>
+                Бүх чиглэлүүд <ArrowRight size={14} />
+              </button>
+            </div>
+
+            <div className="ed-cards-grid">
+              {INTERACTIVE_FIELDS.map((f, idx) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`ed-field-card ${activeFieldIdx === idx ? 'active' : ''}`}
+                  onClick={() => setActiveFieldIdx(idx)}
+                >
+                  <div
+                    className="ed-field-icon"
+                    style={{
+                      background: activeFieldIdx === idx ? '#4767DB' : f.soft,
+                      color: activeFieldIdx === idx ? '#ffffff' : f.color,
+                    }}
+                  >
+                    {f.id}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '1.02rem' }}>{f.title}</div>
+                    <div className="ed-field-sub">{f.sub}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Interactive Spotlight Details (Program -> Universities) */}
+            {(() => {
+              const cur = INTERACTIVE_FIELDS[activeFieldIdx]
+              return (
+                <div className="ed-spotlight">
+                  <div className="ed-spotlight-top">
+                    <div>
+                      <span className="step-badge" style={{ background: cur.soft, color: cur.color }}>
+                        {cur.id} ТӨРӨЛ · {cur.group}
+                      </span>
+                      <h3 style={{ margin: '4px 0 4px', fontSize: '1.45rem' }}>{cur.title}</h3>
+                      <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
+                        {cur.sub} · Гол ЭЕШ: <strong>{cur.eesh}</strong>
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                      <button
+                        className="btn btn-ghost"
+                        onClick={() => {
+                          setSelectedFieldGroup(cur.group)
+                          navigateTo('universities')
+                        }}
+                      >
+                        Бүх хөтөлбөрийг шүүх <ArrowRight size={16} />
+                      </button>
+                      <button className="btn btn-teal" onClick={() => navigateTo('quiz')}>
+                        Сорил өгөх
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="ed-grouped-grid">
+                    {groupedPrograms.map((item) => (
+                      <div key={item.program_name} className="ed-grouped-row">
+                        <div className="ed-grouped-name">{item.program_name}</div>
+                        <div className="ed-school-pills">
+                          {item.schools.map((sc) => (
+                            <button
+                              key={sc.school}
+                              type="button"
+                              className="ed-school-pill"
+                              title={`Босго: ${sc.min_score || '—'}`}
+                              onClick={() => {
+                                openChatOnly()
+                                sendChat(
+                                  `${sc.school}-ийн "${item.program_name}" хөтөлбөрийн элсэлтийн журам, ЭЕШ ба босго оноог хэлж өгөөч?`
+                                )
+                              }}
+                            >
+                              {sc.school} {sc.min_score ? `(${sc.min_score}+)` : ''}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            })()}
           </section>
         </div>
       )}
 
-      {/* DEDICATED PAGE: TYPES & FIELDS DIRECTORY */}
+      {/* DEDICATED PAGE: 16Personalities-style Personality & Career Types */}
       {step === 'types' && (
-        <div className="ce-section">
-          <h1 className="ce-section-title" style={{ fontSize: '1.9rem' }}>
-            Мэргэжлийн Хэв Шинж ба Чиглэлийн Лавлах
-          </h1>
-          <p className="ce-section-sub">
-            Жон Холландын RIASEC 6 төрөл болон тэдгээрт харгалзах гол мэргэжлийн чиглэлүүдтэй
-            танилцаад шууд хөтөлбөрүүдийг нь шүүж хараарай.
-          </p>
+        <div>
+          <section className="pt-hero">
+            <h1>Мэргэжлийн Хэв Шинж ба Чиглэлүүд</h1>
+            <p>
+              Өөрт ойр санагдах хэв шинж дээр дараад Монголын их сургуулиудын холбогдох
+              хөтөлбөрүүдийг шууд хараарай.
+            </p>
+          </section>
 
-          <div className="ce-match-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-            {RIASEC_GROUPS_GUIDE.map((grp) => (
-              <div key={grp.code} className="card">
-                <div className="mega-group-title" style={{ fontSize: '1.08rem' }}>
-                  {grp.title}
-                </div>
-                <p style={{ fontSize: '0.88rem', color: 'var(--muted)', margin: '6px 0 14px' }}>
-                  {grp.desc}
-                </p>
-                <div className="mega-pills">
-                  {grp.fields.map((f) => (
-                    <button
-                      key={f.code}
-                      className={`mega-pill ${grp.tone}`}
-                      onClick={() => {
-                        setSelectedFieldGroup(f.code)
-                        navigateTo('universities')
-                      }}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
+          {RIASEC_GROUPS_GUIDE.map((grp, gIdx) => (
+            <section key={grp.code} className={`pt-band ${grp.bandClass}`}>
+              <div className="pt-band-inner">
+                <h2 className="pt-band-title">{grp.title}</h2>
+                <div className="pt-cards-row">
+                  {grp.fields.map((f, fIdx) => {
+                    const colors = ['#3A3A7B', '#4767DB', '#7692FF']
+                    const c = colors[(gIdx + fIdx) % colors.length]
+                    return (
+                      <button
+                        key={f.code}
+                        type="button"
+                        className="pt-card"
+                        onClick={() => {
+                          setSelectedFieldGroup(f.code)
+                          navigateTo('universities')
+                        }}
+                      >
+                        <div className="pt-avatar">
+                          <svg viewBox="0 0 80 80" width="68" height="68" fill="none">
+                            <circle cx="40" cy="40" r="32" fill={c} fillOpacity="0.12" />
+                            <path
+                              d="M40 16 C42 26 46 30 56 32 C46 34 42 38 40 48 C38 38 34 34 24 32 C34 30 38 26 40 16 Z"
+                              fill={c}
+                            />
+                            <circle cx="40" cy="58" r="7" fill={c} fillOpacity="0.7" />
+                          </svg>
+                        </div>
+                        <h3 className="pt-card-title">{f.label}</h3>
+                        <div className="pt-card-code">{f.riasec}</div>
+                        <p className="pt-card-sub">{f.short}</p>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
-            ))}
-          </div>
+            </section>
+          ))}
         </div>
       )}
 
-      {/* DEDICATED PAGE: UNIVERSITIES & 660 PROGRAMS */}
+      {/* DEDICATED PAGE: UNIVERSITIES & 660 PROGRAMS (Clean, airy, 16Personalities-matching layout) */}
       {step === 'universities' && (
-        <div className="ce-section">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-            <div>
-              <h1 className="ce-section-title" style={{ fontSize: '1.8rem' }}>
-                Монголын Их, Дээд Сургуулиуд & Хөтөлбөрийн Сан
-              </h1>
-              <p className="ce-section-sub" style={{ marginBottom: 0 }}>
-                {selectedFieldGroup
-                  ? `Сонгосон чиглэл: ${selectedFieldGroup} · `
-                  : ''}
-                Нийт {stats?.schools_count || 13} сургуулийн {stats?.programs_count || 660} хөтөлбөр (Олдсон: {programsTotal})
-              </p>
-            </div>
-            {selectedFieldGroup && (
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() => setSelectedFieldGroup('')}
-              >
-                Бүх чиглэлийг харах
-              </button>
-            )}
-          </div>
+        <div>
+          <section className="pt-hero">
+            <h1>Монголын Их, Дээд Сургуулиуд</h1>
+            <p>
+              {selectedFieldGroup
+                ? `Сонгосон чиглэл: ${selectedFieldGroup} · `
+                : ''}
+              Нийт {stats?.schools_count || 13} сургуулийн {stats?.programs_count || 660} хөтөлбөрөөс
+              өөрт тохирохыг нь шүүж, харьцуулаарай.
+            </p>
+          </section>
 
-          <div className="ce-uni-box">
-            <div className="filter-panel">
+          <div className="ce-section" style={{ marginTop: 32 }}>
+            <div className="uni-toolbar">
               <div className="filter-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 200 }}>
-                  <Search size={16} color="#6c7782" />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 220 }}>
+                  <Search size={16} color="#5c6584" />
                   <input
                     className="filter-input"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', border: 'none', background: 'transparent', padding: '6px 4px' }}
                     placeholder="Сургууль эсвэл хөтөлбөр хайх (ж.нь МУИС, програм)..."
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchFilteredPrograms()}
                   />
                 </div>
                 <select
@@ -641,84 +921,95 @@ export default function App() {
                   <option value="Орон нутаг">Орон нутаг</option>
                 </select>
                 <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setShowEeshPanel((v) => !v)}
+                >
+                  ЭЕШ оноо {showEeshPanel ? '▲' : '▾'}
+                </button>
+                <button
                   className="btn btn-teal btn-sm"
-                  style={{ borderRadius: 10, padding: '9px 16px' }}
+                  style={{ borderRadius: 10, padding: '9px 18px' }}
                   onClick={() => fetchFilteredPrograms()}
                 >
                   Шүүх
                 </button>
               </div>
 
-              <div className="eesh-grid">
-                {EESH_SUBJECTS.map((sub) => (
-                  <div key={sub} className="eesh-item">
-                    <span>{sub} (ЭЕШ)</span>
-                    <input
-                      type="number"
-                      min="200"
-                      max="800"
-                      placeholder="ж.нь 600"
-                      value={eeshScores[sub] || ''}
-                      onChange={(e) =>
-                        setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
+              {showEeshPanel && (
+                <div className="eesh-grid" style={{ paddingTop: 14, marginTop: 14, borderTop: '1px solid var(--border)' }}>
+                  {EESH_SUBJECTS.map((sub) => (
+                    <div key={sub} className="eesh-item">
+                      <span>{sub}</span>
+                      <input
+                        type="number"
+                        min="200"
+                        max="800"
+                        placeholder="Оноо"
+                        value={eeshScores[sub] || ''}
+                        onChange={(e) =>
+                          setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="ce-uni-grid">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <span style={{ fontSize: '0.88rem', color: 'var(--muted)', fontWeight: 600 }}>
+                Олдсон хөтөлбөр: <strong style={{ color: 'var(--text)' }}>{programsTotal}</strong>
+              </span>
+              {selectedFieldGroup && (
+                <button className="uni-link-btn" onClick={() => setSelectedFieldGroup('')}>
+                  Бүх чиглэлийг харах →
+                </button>
+              )}
+            </div>
+
+            <div className="uni-grid-clean">
               {programs.map((p) => {
                 const isCompared = compareList.some((c) => c.id === p.id)
+                const subSummary = (p.subjects || []).slice(0, 2).join(', ') || 'Ерөнхий'
                 return (
-                  <div key={p.id} className="ce-uni-card">
+                  <div key={p.id} className="uni-card-clean">
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--teal-dark)' }}>
-                          {p.school} · {p.ownership}
-                        </span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                        <span className="uni-school-badge">{p.school}</span>
                         {p.eligible === true && <span className="elig-badge elig-yes">✓ Тэнцэнэ</span>}
-                        {p.eligible === false && <span className="elig-badge elig-no">Оноо/хичээл дутуу</span>}
+                        {p.eligible === false && <span className="elig-badge elig-no">Оноо дутуу</span>}
+                        {p.eligible === null && (
+                          <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 600 }}>
+                            {p.ownership}
+                          </span>
+                        )}
                       </div>
-                      <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: 4 }}>{p.program_name}</div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
-                        {p.career_group_mn} · Босго: {p.min_score ? `${p.min_score}+` : 'Шалгах'}
+
+                      <div style={{ fontWeight: 800, fontSize: '1.08rem', color: '#161E38', lineHeight: 1.35, marginBottom: 8 }}>
+                        {p.program_name}
                       </div>
-                      <div className="ce-uni-tags">
-                        {(p.subjects || []).slice(0, 4).map((s) => (
-                          <span key={s} className="ce-uni-tag">{s}</span>
-                        ))}
+                      <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                        Босго: <strong>{p.min_score ? `${p.min_score}+` : 'Шалгах'}</strong> · {subSummary}
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+
+                    <div className="uni-card-actions">
                       <button
-                        className="btn btn-ghost btn-sm"
-                        style={{
-                          borderColor: isCompared ? 'var(--teal)' : undefined,
-                          background: isCompared ? 'var(--teal-soft)' : undefined,
-                        }}
+                        className={`uni-link-btn ${isCompared ? 'active' : ''}`}
                         onClick={() => toggleCompare(p)}
                       >
-                        <Scale size={13} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
+                        <Scale size={14} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
                       </button>
                       <button
-                        className="btn btn-ghost btn-sm"
+                        className="uni-link-btn"
+                        style={{ color: '#4767DB' }}
                         onClick={() => {
-                          navigateTo('advisor')
-                          handleGenerateRoadmap(p)
-                        }}
-                      >
-                        <Map size={13} /> Замын зураг
-                      </button>
-                      <button
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => {
-                          navigateTo('advisor')
+                          openChatOnly()
                           sendChat(`${p.school}-ийн "${p.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
                         }}
                       >
-                        <MessageCircle size={13} /> Асуух
+                        AI-аас асуух <ArrowRight size={14} />
                       </button>
                     </div>
                   </div>
@@ -727,9 +1018,9 @@ export default function App() {
             </div>
 
             {compareList.length > 0 && (
-              <div className="compare-table-wrap">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
-                  <strong>Хөтөлбөр харьцуулалт ({compareList.length}/3)</strong>
+              <div className="compare-table-wrap" style={{ marginTop: 28 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
+                  <strong style={{ color: '#3A3A7B' }}>Хөтөлбөр харьцуулалт ({compareList.length}/3)</strong>
                   <button className="quick-btn" onClick={() => setCompareList([])} style={{ padding: '4px 10px' }}>Цэвэрлэх</button>
                 </div>
                 <table className="compare-table">
@@ -841,7 +1132,7 @@ export default function App() {
           <div className="ce-match-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', marginBottom: 24 }}>
             <div className="card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                <BarChart3 size={20} color="#33a474" />
+                <BarChart3 size={20} color="#4767DB" />
                 <h3 style={{ margin: 0 }}>ML Загварын Үнэлгээ</h3>
               </div>
               <p style={{ fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.5 }}>
@@ -1360,7 +1651,7 @@ export default function App() {
           <section className="ce-section" ref={chatSectionRef}>
             <div className="chat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <MessageCircle size={22} color="#33a474" />
+                <MessageCircle size={22} color="#4767DB" />
                 <div>
                   <h3 style={{ margin: 0 }}>Мөрөөдлийн Хөтөч AI — Эх сурвалжтай зөвлөх</h3>
                   <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>

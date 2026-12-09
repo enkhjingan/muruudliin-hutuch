@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
+from google.genai import types
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -75,6 +76,7 @@ if programs_path.exists():
         PROGRAMS = json.load(f)
 
 SUBMISSIONS_PATH = BASE_DIR / "submissions.json"
+LEARNED_PATH = BASE_DIR / "learned_knowledge.json"
 
 # --- Load RAG Index (if ingested) ---
 RAG_EMBEDDINGS: Optional[np.ndarray] = None
@@ -119,6 +121,7 @@ class ChatRequest(BaseModel):
     top_careers: Optional[List[str]] = None
     history: Optional[List[ChatMessage]] = None
     top_k: int = 5
+    use_live_search: bool = True
 
 
 @app.get("/health")
@@ -272,21 +275,86 @@ def chat(req: ChatRequest):
         "5. Хариултын төгсгөлд 'Ашигласан эх сурвалж:' гэж дахин жагсаах шаардлагагүй (UI автоматаар эх сурвалжийн линк харуулна).\n"
     )
 
+    # Check previously self-learned knowledge
+    learned_blocks = []
+    if LEARNED_PATH.exists():
+        try:
+            with open(LEARNED_PATH, "r", encoding="utf-8") as f:
+                learned_items = json.load(f)
+            q_tokens = set(re.findall(r"[а-яА-ЯөүёӨҮЁa-zA-Z0-9]{3,}", req.message.lower()))
+            for item in learned_items[-30:]:
+                item_tokens = set(re.findall(r"[а-яА-ЯөүёӨҮЁa-zA-Z0-9]{3,}", item.get("question", "").lower()))
+                if q_tokens and len(q_tokens & item_tokens) >= 2:
+                    learned_blocks.append(f"[Өмнө сурсан мэдлэг] {item.get('answer', '')[:600]}")
+        except Exception:
+            pass
+
+    learned_str = "\n".join(learned_blocks[:2])
     user_prompt = (
         f"{profile_str}\n"
-        f"Мэдлэгийн сангийн холбогдох хэсгүүд:\n" + "\n\n".join(context_blocks) + "\n\n"
-        f"Хэрэглэгчийн асуулт: {req.message}"
+        f"Мэдлэгийн сангийн холбогдох хэсгүүд:\n" + "\n\n".join(context_blocks) + "\n"
+        + (f"\n{learned_str}\n" if learned_str else "")
+        + f"\nХэрэглэгчийн асуулт: {req.message}"
     )
 
     client = get_genai_client()
-    resp = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=[system_prompt, user_prompt],
-    )
+    live_sources = []
+    resp = None
+
+    if req.use_live_search:
+        try:
+            resp = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=[system_prompt, user_prompt],
+                config=types.GenerateContentConfig(
+                    tools=[types.Tool(google_search=types.GoogleSearch())]
+                ),
+            )
+            gm = resp.candidates[0].grounding_metadata if resp.candidates else None
+            g_chunks = getattr(gm, "grounding_chunks", None) or []
+            for gc in g_chunks[:3]:
+                web = getattr(gc, "web", None)
+                if web and getattr(web, "uri", None):
+                    live_sources.append({
+                        "school": f"Live: {getattr(web, 'title', 'Web')[:28]}",
+                        "title": getattr(web, "title", "Live Google Search"),
+                        "source_url": web.uri,
+                        "source_type": "live_web",
+                    })
+        except Exception:
+            resp = None
+
+    if resp is None:
+        resp = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=[system_prompt, user_prompt],
+        )
+
+    all_sources = list(seen_sources.values())
+    for ls in live_sources:
+        if ls["source_url"] not in seen_sources:
+            all_sources.append(ls)
+
+    # Self-learn: save new live-grounded answer for future reuse
+    if live_sources and resp.text:
+        try:
+            existing = []
+            if LEARNED_PATH.exists():
+                with open(LEARNED_PATH, "r", encoding="utf-8") as f:
+                    existing = json.load(f)
+            existing.append({
+                "question": req.message,
+                "answer": resp.text,
+                "sources": live_sources,
+            })
+            with open(LEARNED_PATH, "w", encoding="utf-8") as f:
+                json.dump(existing[-100:], f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
 
     return {
         "answer": resp.text,
-        "sources": list(seen_sources.values()),
+        "sources": all_sources,
     }
 
 
@@ -345,9 +413,64 @@ def filter_programs(req: ProgramFilterRequest):
         })
 
     results.sort(key=lambda x: (-x["_rank"], x.get("min_score") or 999, x["school"]))
+    # When browsing all without search/score filter, diversify schools so users see МУИС, ШУТИС, СЭЗИС, АШУҮИС, etc.
+    if not q_search and not user_eesh and not target_groups:
+        diversified = []
+        by_school: Dict[str, List[dict]] = {}
+        for r in results:
+            by_school.setdefault(r["school"], []).append(r)
+        idx = 0
+        while len(diversified) < req.limit:
+            added = False
+            for sc in sorted(by_school.keys()):
+                if idx < len(by_school[sc]):
+                    diversified.append(by_school[sc][idx])
+                    added = True
+                    if len(diversified) >= req.limit:
+                        break
+            if not added:
+                break
+            idx += 1
+        results = diversified
+
     for r in results:
         r.pop("_rank", None)
     return {"total": len(results), "programs": results[: req.limit]}
+
+
+@app.get("/programs/grouped")
+def get_grouped_programs(career_group: str, limit: int = 12):
+    """Group programs in a career_group by program name, listing all universities that teach each."""
+    grouped: Dict[str, dict] = {}
+    for p in PROGRAMS:
+        if p["career_group"] != career_group:
+            continue
+        raw_name = p["program_name"].strip()
+        # Normalize minor spelling variations like Программ -> Програм
+        norm_key = raw_name.lower().replace("программ", "програм")
+        if norm_key not in grouped:
+            grouped[norm_key] = {
+                "program_name": raw_name.replace("Программ", "Програм").replace("программ", "програм"),
+                "schools": [],
+                "_seen_schools": set(),
+            }
+        if p["school"] not in grouped[norm_key]["_seen_schools"]:
+            grouped[norm_key]["_seen_schools"].add(p["school"])
+            grouped[norm_key]["schools"].append(
+                {
+                    "school": p["school"],
+                    "min_score": p.get("min_score"),
+                    "subjects": p.get("subjects", []),
+                    "ownership": p.get("ownership"),
+                }
+            )
+
+    items = list(grouped.values())
+    for it in items:
+        it.pop("_seen_schools", None)
+        it["schools"].sort(key=lambda s: s["school"])
+    items.sort(key=lambda x: (-len(x["schools"]), x["program_name"]))
+    return {"career_group": career_group, "total_programs": len(items), "items": items[:limit]}
 
 
 # --- 2. AI Career Roadmap ---
