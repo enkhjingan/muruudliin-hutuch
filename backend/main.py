@@ -202,9 +202,9 @@ def hybrid_retrieve(query: str, top_k: int = 5) -> List[dict]:
             hits = sum(1 for t in tokens if t in hay)
             kw_scores[i] = hits / len(tokens)
 
-    # Prefer official docs slightly when scores are close
+    # Strongly prefer official university docs (num.edu.mn, must.edu.mn, mnums.edu.mn, ufe.edu.mn)
     official_boost = np.array(
-        [0.03 if "official" in c.get("source_type", "") else 0.0 for c in RAG_CHUNKS],
+        [0.15 if "official" in c.get("source_type", "") else 0.0 for c in RAG_CHUNKS],
         dtype=np.float32,
     )
     final_scores = 0.80 * sem_scores + 0.20 * kw_scores + official_boost
@@ -215,6 +215,8 @@ def hybrid_retrieve(query: str, top_k: int = 5) -> List[dict]:
         ch = dict(RAG_CHUNKS[int(idx)])
         ch["score"] = round(float(final_scores[int(idx)]), 4)
         results.append(ch)
+    # Ensure official sources appear first in context & citation order
+    results.sort(key=lambda c: (0 if "official" in c.get("source_type", "") else 1, -c["score"]))
     return results
 
 
@@ -251,10 +253,13 @@ def chat(req: ChatRequest):
         "ДҮРЭМ:\n"
         "1. ЗӨВХӨН доор өгөгдсөн эх сурвалжууд болон хэрэглэгчийн профайлд тулгуурлан Монгол хэлээр "
         "ойлгомжтой, найрсаг хариул.\n"
-        "2. Тоо баримт, босго оноо, ЭЕШ-ын хичээлийг зохиож бүү хэл — эх сурвалжид байхгүй бол "
+        "2. Мэдээлэл авахдаа ЭХЛЭЭД албан ёсны их сургуулийн сайт/PDF (official_web, official_pdf)-ийг "
+        "үндэслэж хариул. Зөвхөн албан ёсны баримтад байхгүй нарийвчилсан хөтөлбөр, босго оноог "
+        "ihsurguuli.com эх сурвалжаас нөхөж ав.\n"
+        "3. Тоо баримт, босго оноо, ЭЕШ-ын хичээлийг зохиож бүү хэл — эх сурвалжид байхгүй бол "
         "'Одоогийн мэдлэгийн санд энэ тодорхой мэдээлэл алга байна, албан ёсны сайтаас шалгаарай' гэж үнэнчээр хэл.\n"
-        "3. ХЭЗЭЭ Ч Markdown тэмдэгт (#, ###, *, **) бүү ашигла! Жагсаалт бичих бол энгийн '• ' эсвэл '1.' ашигла.\n"
-        "4. Хариултын төгсгөлд 'Ашигласан эх сурвалж:' гэж дахин жагсаах шаардлагагүй (UI автоматаар эх сурвалжийн линк харуулна).\n"
+        "4. ХЭЗЭЭ Ч Markdown тэмдэгт (#, ###, *, **) бүү ашигла! Жагсаалт бичих бол энгийн '• ' эсвэл '1.' ашигла.\n"
+        "5. Хариултын төгсгөлд 'Ашигласан эх сурвалж:' гэж дахин жагсаах шаардлагагүй (UI автоматаар эх сурвалжийн линк харуулна).\n"
     )
 
     user_prompt = (
