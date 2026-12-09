@@ -11,6 +11,7 @@ import {
   Check,
   Clock,
   RotateCcw,
+  Star,
 } from 'lucide-react'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -23,6 +24,52 @@ const DIM_COLORS = {
   E: '#e06d53',
   C: '#5b687c',
 }
+
+// Mongolian university recommendations mapped to career groups (with direct RAG query triggers)
+const UNI_SUGGESTIONS = [
+  {
+    name: 'МУИС (Монгол Улсын Их Сургууль)',
+    city: 'Улаанбаатар',
+    tags: ['Төрийн өмчит', 'ЭЕШ: Математик / Физик / Нийгэм', 'Томоохон сургууль'],
+    groups: ['Computer & Math', 'Science', 'Business & Financial', 'Community & Social Service', 'Education'],
+    prompt: 'МУИС-ийн элсэлтийн журам, тооцоолсон оноо болон надад тохирох хөтөлбөрүүдийг хэлж өгөөч?',
+  },
+  {
+    name: 'ШУТИС (Шинжлэх Ухаан Технологийн ИС)',
+    city: 'Улаанбаатар',
+    tags: ['Төрийн өмчит', 'IT & Инженерчлэл', 'Практик'],
+    groups: ['Computer & Math', 'Architecture & Engineering', 'Construction', 'Installation & Repair', 'Production'],
+    prompt: 'ШУТИС-ийн босго оноо, IT болон инженерийн хөтөлбөрүүдийн талаар мэдээлэл өгөөч?',
+  },
+  {
+    name: 'СЭЗИС (Санхүү Эдийн Засгийн ИС)',
+    city: 'Улаанбаатар',
+    tags: ['Хувийн', 'Бизнес & Санхүү', 'Англи хэл'],
+    groups: ['Business & Financial', 'Management', 'Sales', 'Office & Admin', 'Computer & Math'],
+    prompt: 'СЭЗИС-ийн бакалаврын элсэлт, англи хэлний шаардлага болон төлбөр/хөтөлбөрийн мэдээлэл?',
+  },
+  {
+    name: 'АШУҮИС (Анагаахын ШУ-ны Үндэсний ИС)',
+    city: 'Улаанбаатар',
+    tags: ['Төрийн өмчит', 'Анагаах & Эрүүл мэнд', 'ЭЕШ: Биологи / Хими'],
+    groups: ['Healthcare Practitioners', 'Healthcare Support', 'Science', 'Personal Care'],
+    prompt: 'АШУҮИС-д элсэх журам, босго оноо, тэтгэлгийн боломжуудыг тайлбарлаж өгөөч?',
+  },
+  {
+    name: 'СУИС (Соёл Урлагийн Их Сургууль)',
+    city: 'Улаанбаатар',
+    tags: ['Төрийн өмчит', 'Урлаг & Дизайн', 'Ур чадварын шалгалт'],
+    groups: ['Arts, Media & Entertainment'],
+    prompt: 'СУИС-ийн урлаг, дизайны хөтөлбөрүүд болон ур чадварын шалгалтын талаар хэлж өгөөч?',
+  },
+  {
+    name: 'МУБИС (Монгол Улсын Боловсролын ИС)',
+    city: 'Улаанбаатар',
+    tags: ['Төрийн өмчит', 'Боловсрол & Сэтгэл судлал', 'Тэтгэлэгтэй'],
+    groups: ['Education', 'Community & Social Service'],
+    prompt: 'МУБИС-д багш болон нийгмийн чиглэлээр элсэхэд ямар босго оноо, хөтөлбөрүүд байдаг вэ?',
+  },
+]
 
 export default function App() {
   const [step, setStep] = useState('landing') // 'landing' | 'quiz' | 'results'
@@ -38,6 +85,7 @@ export default function App() {
   const [chatLoading, setChatLoading] = useState(false)
 
   const questionRefs = useRef({})
+  const chatSectionRef = useRef(null)
 
   useEffect(() => {
     fetch(`${API_URL}/questions`)
@@ -100,7 +148,7 @@ export default function App() {
       setMessages([
         {
           role: 'bot',
-          content: `Сайн байна уу! Таны сорилын үр дүнгээр "${data.archetype}" хэв шинж давамгайлж, "${data.top_careers[0]?.career_group_mn}" чиглэл хамгийн өндөр (${data.top_careers[0]?.probability}%) тохирлоо.\n\nМонголын аль их сургуулийн ямар хөтөлбөр, ЭЕШ болон босго онооны талаар мэдмээр байна вэ? Надаас асуугаарай!`,
+          content: `Сайн байна уу! Таны сорилын үр дүнгээр "${data.archetype}" хэв шинж давамгайлж, "${data.top_careers[0]?.career_group_mn}" чиглэл хамгийн өндөр (${data.top_careers[0]?.probability}%) тохирлоо.\n\nДээрх их сургуулиудаас аль нэгийг сонгож асуух эсвэл доорх хайрцагт дуртай асуултаа бичээрэй!`,
           sources: [],
         },
       ])
@@ -113,9 +161,12 @@ export default function App() {
     }
   }
 
-  const sendChat = async (textOverride) => {
+  const sendChat = async (textOverride, scrollToChat = false) => {
     const text = (textOverride ?? chatInput).trim()
     if (!text || chatLoading) return
+    if (scrollToChat && chatSectionRef.current) {
+      chatSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
     setChatInput('')
     setMessages((prev) => [...prev, { role: 'user', content: text }])
     setChatLoading(true)
@@ -159,6 +210,17 @@ export default function App() {
     ])
     setStep('results')
   }
+
+  // Pick top 3-4 matching universities based on ML predictions
+  const matchedUniversities = (() => {
+    if (!prediction?.all_top_5) return UNI_SUGGESTIONS.slice(0, 3)
+    const predictedGroups = prediction.all_top_5.map((c) => c.career_group)
+    const scored = UNI_SUGGESTIONS.map((u) => {
+      const score = u.groups.reduce((acc, g) => (predictedGroups.includes(g) ? acc + 1 : acc), 0)
+      return { ...u, score }
+    }).sort((a, b) => b.score - a.score)
+    return scored.slice(0, 3)
+  })()
 
   return (
     <div>
@@ -361,93 +423,154 @@ export default function App() {
         </div>
       )}
 
-      {/* RESULTS + RAG CHAT */}
+      {/* RESULTS: CareerExplorer Structure + 16Personalities Colors & Look */}
       {step === 'results' && (
         <div>
+          {/* 1. CareerExplorer-style Hero Archetype Banner */}
           {prediction && (
-            <div className="results-banner">
-              <div className="code-pill">Holland Code · {prediction.holland_code}</div>
-              <h1>{prediction.archetype}</h1>
-              <p style={{ margin: 0, opacity: 0.92 }}>
-                Танд хамгийн өндөр тохирох чиглэл: <strong>{prediction.top_careers[0]?.career_group_mn}</strong> ({prediction.top_careers[0]?.probability}%)
-              </p>
-            </div>
+            <section className="ce-hero">
+              <div className="ce-hero-inner">
+                <div className="ce-eyebrow">ТАНЫ СОРИЛЫН ҮР ДҮН</div>
+                <h1>
+                  Танд <span className="highlight">{prediction.archetype}</span> хэв шинж давамгайлж
+                  байна.
+                </h1>
+                <div className="ce-archetype-tile">
+                  <div className="ce-tile-badge">{prediction.holland_code}</div>
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>{prediction.archetype}</div>
+                    <div style={{ fontSize: '0.84rem', opacity: 0.9 }}>
+                      Хамгийн өндөр тохирол: {prediction.top_careers[0]?.career_group_mn} (
+                      {prediction.top_careers[0]?.probability}%)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
           )}
 
-          <div className="results-container">
-            {/* Left column */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              {prediction ? (
-                <>
-                  <div className="card">
-                    <h3 style={{ margin: '0 0 16px', fontSize: '1.08rem' }}>
-                      RIASEC 6 тэнхлэгийн үзүүлэлт
-                    </h3>
-                    {DIMS.map((d) => {
-                      const val = prediction.riasec_5[d] || 0
-                      const pct = Math.round((val / 5) * 100)
-                      const label = quizData?.dimensions?.[d]?.mn || d
-                      return (
-                        <div key={d} className="trait-row">
-                          <div className="trait-header">
-                            <span>
-                              {label} ({d})
-                            </span>
-                            <span style={{ color: DIM_COLORS[d] }}>{pct}%</span>
-                          </div>
-                          <div className="trait-track">
-                            <div
-                              className="trait-fill"
-                              style={{ width: `${pct}%`, background: DIM_COLORS[d] }}
-                            />
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
+          {/* 2. CareerExplorer-style 4-card Career Matches Grid */}
+          {prediction && (
+            <section className="ce-section">
+              <h2 className="ce-section-title">Танд хамгийн сайн тохирох мэргэжлийн чиглэлүүд</h2>
+              <p className="ce-section-sub">
+                O*NET бодит өгөгдөл дээр сургасан ML загварын таамагласан таны шилдэг чиглэлүүд
+              </p>
 
-                  <div className="card">
-                    <h3 style={{ margin: '0 0 14px', fontSize: '1.08rem' }}>
-                      ML загварын санал болгож буй чиглэлүүд
-                    </h3>
-                    {prediction.top_careers.map((c, idx) => (
-                      <div key={idx} className="career-item">
-                        <div>
-                          <div style={{ fontWeight: 700 }}>{c.career_group_mn}</div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
-                            {c.career_group}
-                          </div>
-                        </div>
-                        <span className="career-pct">{c.probability}%</span>
+              <div className="ce-match-grid">
+                {prediction.all_top_5.slice(0, 4).map((c, idx) => (
+                  <div key={idx} className={`ce-match-card tone-${idx % 4}`}>
+                    <div>
+                      <div className="ce-match-pill">
+                        <Star size={13} fill="#ffffff" /> {c.probability}% тохирол
                       </div>
-                    ))}
+                      <h3>{c.career_group_mn}</h3>
+                    </div>
+                    <p>{c.career_group} чиглэлээр Монголын их сургуулиудын хөтөлбөртэй танилцах</p>
                   </div>
-                </>
-              ) : (
-                <div className="card">
-                  <h3 style={{ marginTop: 0 }}>Сорил бөглөөгүй байна</h3>
-                  <p style={{ color: 'var(--muted)', fontSize: '0.92rem' }}>
-                    Та одоо шууд их сургуулиудын талаар асууж болно, эсвэл 48 асуулттай сорилоо
-                    бөглөөд өөрт тохирох мэргэжлээ тодорхойлуулаарай.
-                  </p>
-                  <button
-                    className="btn btn-teal"
-                    onClick={() => {
-                      setSectionIdx(0)
-                      setStep('quiz')
-                    }}
-                  >
-                    Сорил бөглөх <ArrowRight size={16} />
-                  </button>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            </section>
+          )}
 
-            {/* Right column: RAG Chatbot */}
-            <div className="card chat-card">
+          {/* 3. CareerExplorer-style Schools & Universities Section */}
+          <section className="ce-section">
+            <div className="ce-uni-box">
+              <div className="ce-uni-header">
+                <div>
+                  <h2 className="ce-section-title" style={{ marginBottom: 4 }}>
+                    Танд тохирох Монголын их сургуулиуд
+                  </h2>
+                  <p className="ce-section-sub" style={{ marginBottom: 0 }}>
+                    Сургууль дээр дарж AI зөвлөхөөс босго оноо, ЭЕШ болон элсэлтийн журмыг асуугаарай
+                  </p>
+                </div>
+              </div>
+
+              <div className="ce-uni-grid">
+                {matchedUniversities.map((u) => (
+                  <div key={u.name} className="ce-uni-card">
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '1.05rem', marginBottom: 4 }}>
+                        {u.name}
+                      </div>
+                      <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>{u.city}</div>
+                      <div className="ce-uni-tags">
+                        {u.tags.map((t) => (
+                          <span key={t} className="ce-uni-tag">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      className="btn btn-ghost"
+                      style={{ width: '100%', borderRadius: 12 }}
+                      onClick={() => sendChat(u.prompt, true)}
+                    >
+                      <MessageCircle size={15} /> Дэлгэрэнгүй асуух
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 4. CareerExplorer-style "Your Personality, Explained" (RIASEC 6-axis breakdown) */}
+          {prediction && (
+            <section className="ce-section">
+              <div className="ce-explained-grid">
+                <div>
+                  <h2 className="ce-section-title">Таны сонирхол, хэв шинжийн тайлан</h2>
+                  <p className="ce-section-sub">
+                    Жон Холландын RIASEC 6 тэнхлэгээр таны давуу тал болон сонирхлын хувийг харуулж
+                    байна.
+                  </p>
+                  {!prediction && (
+                    <button className="btn btn-teal" onClick={() => setStep('quiz')}>
+                      Сорил бөглөх
+                    </button>
+                  )}
+                </div>
+
+                <div className="card">
+                  {DIMS.map((d) => {
+                    const val = prediction.riasec_5[d] || 0
+                    const pct = Math.round((val / 5) * 100)
+                    const label = quizData?.dimensions?.[d]?.mn || d
+                    return (
+                      <div key={d} className="trait-row">
+                        <div className="trait-header">
+                          <span>
+                            {label} ({d}) — {quizData?.dimensions?.[d]?.desc}
+                          </span>
+                          <span style={{ color: DIM_COLORS[d] }}>{pct}%</span>
+                        </div>
+                        <div className="trait-track">
+                          <div
+                            className="trait-fill"
+                            style={{ width: `${pct}%`, background: DIM_COLORS[d] }}
+                          />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 5. Interactive RAG Chatbot with Official Sources */}
+          <section className="ce-section" ref={chatSectionRef}>
+            <div className="chat-card">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <MessageCircle size={20} color="#33a474" />
-                <h3 style={{ margin: 0 }}>Мөрөөдлийн Хөтөч AI (Эх сурвалжтай)</h3>
+                <MessageCircle size={22} color="#33a474" />
+                <div>
+                  <h3 style={{ margin: 0 }}>Мөрөөдлийн Хөтөч AI — Эх сурвалжтай зөвлөх</h3>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
+                    19+ Монгол их сургуулийн мэдээлэл болон албан ёсны элсэлтийн журмаас хариулна
+                  </div>
+                </div>
               </div>
 
               <div className="chat-messages">
@@ -518,7 +641,7 @@ export default function App() {
                 </button>
               </form>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>
