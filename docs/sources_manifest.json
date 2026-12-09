@@ -1,0 +1,210 @@
+[
+  {
+    "file": "ihsurguuli/citi.json",
+    "school": "Сити",
+    "title": "Сити | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/citi",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 3035
+  },
+  {
+    "file": "ihsurguuli/etugen.json",
+    "school": "Этүгэн",
+    "title": "Этүгэн | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/etugen",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 3374
+  },
+  {
+    "file": "ihsurguuli/glu.json",
+    "school": "ГУИС",
+    "title": "ГУИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/glu",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 489
+  },
+  {
+    "file": "ihsurguuli/gmit.json",
+    "school": "МГТИС",
+    "title": "МГТИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/gmit",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 1288
+  },
+  {
+    "file": "ihsurguuli/huree.json",
+    "school": "Хүрээ",
+    "title": "Хүрээ | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/huree",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 1973
+  },
+  {
+    "file": "ihsurguuli/ikhzasag.json",
+    "school": "Их Засаг",
+    "title": "Их Засаг | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/ikhzasag",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 3066
+  },
+  {
+    "file": "ihsurguuli/mandakh.json",
+    "school": "Мандах",
+    "title": "Мандах | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/mandakh",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 2063
+  },
+  {
+    "file": "ihsurguuli/miu.json",
+    "school": "MIU",
+    "title": "MIU | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/miu",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 591
+  },
+  {
+    "file": "ihsurguuli/mndu.json",
+    "school": "ҮБХИС",
+    "title": "ҮБХИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/mndu",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 646
+  },
+  {
+    "file": "ihsurguuli/mnums.json",
+    "school": "АШУҮИС",
+    "title": "АШУҮИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/mnums",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 8863
+  },
+  {
+    "file": "ihsurguuli/msue.json",
+    "school": "МУБИС",
+    "title": "МУБИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/msue",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 6801
+  },
+  {
+    "file": "ihsurguuli/muls.json",
+    "school": "ХААИС",
+    "title": "ХААИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/muls",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 644
+  },
+  {
+    "file": "ihsurguuli/must.json",
+    "school": "ШУТИС",
+    "title": "ШУТИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/must",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 17946
+  },
+  {
+    "file": "ihsurguuli/num.json",
+    "school": "МУИС",
+    "title": "МУИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/num",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 19413
+  },
+  {
+    "file": "ihsurguuli/otgontenger.json",
+    "school": "ОТИС",
+    "title": "ОТИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/otgontenger",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 2141
+  },
+  {
+    "file": "ihsurguuli/shu.json",
+    "school": "Шихихутуг",
+    "title": "Шихихутуг | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/shu",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 738
+  },
+  {
+    "file": "ihsurguuli/suis.json",
+    "school": "СУИС",
+    "title": "СУИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/suis",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 694
+  },
+  {
+    "file": "ihsurguuli/ufe.json",
+    "school": "СЭЗИС",
+    "title": "СЭЗИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/ufe",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 3627
+  },
+  {
+    "file": "ihsurguuli/uia.json",
+    "school": "ДХИС",
+    "title": "ДХИС | ihsurguuli.com",
+    "source_url": "https://www.ihsurguuli.com/surguuli/uia",
+    "source_type": "ihsurguuli_aggregator",
+    "chars": 659
+  },
+  {
+    "file": "official/num_elselt_flow_2026.json",
+    "school": "МУИС",
+    "title": "МУИС — Элсэлтийн үйл явцын урсгал диаграмм (NUM-EOMS-PFC-003)",
+    "source_url": "https://www.num.edu.mn/wp-content/uploads/2026/11/%D0%AD%D0%BB%D1%81%D1%8D%D0%BB%D1%82%D0%B8%D0%B9%D0%BD-%D2%AF%D0%B9%D0%BB-%D1%8F%D0%B2%D1%86%D1%8B%D0%BD-%D1%83%D1%80%D1%81%D0%B3%D0%B0%D0%BB-%D0%B4%D0%B8%D0%B0%D0%B3%D1%80%D0%B0%D0%BC%D0%BC-NUM-EOMS-PFC-003.pdf",
+    "source_type": "official_pdf",
+    "chars": 4900
+  },
+  {
+    "file": "official/must_program_committee_2026.json",
+    "school": "ШУТИС",
+    "title": "ШУТИС — Хөтөлбөрийн ерөнхий хорооны 2026-05-28-ны хурлын тэмдэглэл",
+    "source_url": "https://must.edu.mn/media/uploads/2026/11/16/820260528_-web.pdf",
+    "source_type": "official_pdf",
+    "chars": 6224
+  },
+  {
+    "file": "official/must_admission_page.json",
+    "school": "ШУТИС",
+    "title": "ШУТИС — Элсэлтийн мэдээллийн хуудас",
+    "source_url": "https://must.edu.mn/mn/page/958",
+    "source_type": "official_web",
+    "chars": 5186
+  },
+  {
+    "file": "official/mnums_admission.json",
+    "school": "АШУҮИС",
+    "title": "АШУҮИС — Admission & Exam Requirements",
+    "source_url": "https://gedu.mnums.edu.mn/en/admission",
+    "source_type": "official_web",
+    "chars": 3632
+  },
+  {
+    "file": "official/mnums_faq.json",
+    "school": "АШУҮИС",
+    "title": "АШУҮИС — Admission FAQ (2026-2027)",
+    "source_url": "https://mnums.edu.mn/en/faq",
+    "source_type": "official_web",
+    "chars": 4278
+  },
+  {
+    "file": "official/mnums_scholarship.json",
+    "school": "АШУҮИС",
+    "title": "АШУҮИС — Scholarship & Admission Info",
+    "source_url": "https://mnums.edu.mn/en/how-to-apply-for-scholarship/",
+    "source_type": "official_web",
+    "chars": 4474
+  },
+  {
+    "file": "official/ufe_admission_news.json",
+    "school": "СЭЗИС",
+    "title": "СЭЗИС — Элсэлтийн албан ёсны мэдээлэл (2026-2027)",
+    "source_url": "https://admission.ufe.edu.mn/en/news",
+    "source_type": "official_web",
+    "chars": 19677
+  }
+]
