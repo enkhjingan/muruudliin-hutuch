@@ -338,7 +338,9 @@ body {
 
 /* === RESULTS PAGE: CareerExplorer Structure + 16Personalities Colors === */
 .ce-hero {
-  background: linear-gradient(135deg, #33a474 0%, #4298b4 60%, #88619a 100%);
+  background: radial-gradient(circle at 85% 20%, rgba(136, 97, 154, 0.35) 0%, transparent 50%),
+    radial-gradient(circle at 15% 80%, rgba(51, 164, 116, 0.25) 0%, transparent 50%),
+    linear-gradient(135deg, #161d26 0%, #1d2938 55%, #231e33 100%);
   color: #ffffff;
   padding: 44px 20px 52px;
 }
