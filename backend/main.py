@@ -67,6 +67,15 @@ CAREER_GROUP_MN = {
     "Transportation": "Тээвэр ба Логистик",
 }
 
+# --- Load Programs Database (660 programs across 13+ schools) ---
+PROGRAMS: List[dict] = []
+programs_path = BASE_DIR / "programs.json"
+if programs_path.exists():
+    with open(programs_path, "r", encoding="utf-8") as f:
+        PROGRAMS = json.load(f)
+
+SUBMISSIONS_PATH = BASE_DIR / "submissions.json"
+
 # --- Load RAG Index (if ingested) ---
 RAG_EMBEDDINGS: Optional[np.ndarray] = None
 RAG_EMBED_MODEL: str = "gemini-embedding-001"
@@ -118,6 +127,7 @@ def health():
         "status": "ok",
         "ml_model": ML_META.get("best_model", "Random Forest"),
         "rag_chunks": len(RAG_CHUNKS),
+        "programs_count": len(PROGRAMS),
     }
 
 
@@ -278,3 +288,147 @@ def chat(req: ChatRequest):
         "answer": resp.text,
         "sources": list(seen_sources.values()),
     }
+
+
+# --- 1. Program Filtering & EESH Eligibility ---
+class ProgramFilterRequest(BaseModel):
+    career_groups: Optional[List[str]] = None
+    eesh_scores: Optional[Dict[str, int]] = None
+    ownership: Optional[str] = "Бүгд"
+    city: Optional[str] = "Бүгд"
+    search: Optional[str] = ""
+    limit: int = 18
+
+
+@app.post("/programs/filter")
+def filter_programs(req: ProgramFilterRequest):
+    results = []
+    target_groups = set(req.career_groups or [])
+    user_eesh = {k: v for k, v in (req.eesh_scores or {}).items() if v is not None and v > 0}
+    q_search = (req.search or "").strip().lower()
+
+    for p in PROGRAMS:
+        if req.ownership and req.ownership != "Бүгд" and p["ownership"] != req.ownership:
+            continue
+        if req.city and req.city != "Бүгд" and p["city"] != req.city:
+            continue
+        if q_search and q_search not in p["program_name"].lower() and q_search not in p["school"].lower():
+            continue
+
+        group_match = p["career_group"] in target_groups if target_groups else True
+        # Check EESH eligibility if user entered scores
+        eligible = None
+        missing_subjects = []
+        if user_eesh:
+            req_subs = p.get("subjects") or []
+            min_sc = p.get("min_score") or 400
+            matched_subs = [s for s in req_subs if s in user_eesh]
+            if req_subs:
+                best_user_score = max([user_eesh[s] for s in matched_subs], default=0)
+                if matched_subs and best_user_score >= min_sc:
+                    eligible = True
+                else:
+                    eligible = False
+                    if not matched_subs:
+                        missing_subjects = req_subs[:2]
+            else:
+                eligible = max(user_eesh.values()) >= min_sc
+
+        rank_score = (2 if group_match else 0) + (2 if eligible is True else (0 if eligible is None else -1))
+        results.append({
+            **p,
+            "career_group_mn": CAREER_GROUP_MN.get(p["career_group"], p["career_group"]),
+            "group_match": group_match,
+            "eligible": eligible,
+            "missing_subjects": missing_subjects,
+            "_rank": rank_score,
+        })
+
+    results.sort(key=lambda x: (-x["_rank"], x.get("min_score") or 999, x["school"]))
+    for r in results:
+        r.pop("_rank", None)
+    return {"total": len(results), "programs": results[: req.limit]}
+
+
+# --- 2. AI Career Roadmap ---
+class RoadmapRequest(BaseModel):
+    career_group_mn: str
+    program_name: Optional[str] = None
+    school: Optional[str] = None
+    riasec_scores: Optional[Dict[str, float]] = None
+
+
+@app.post("/roadmap")
+def generate_roadmap(req: RoadmapRequest):
+    client = get_genai_client()
+    target_desc = f"{req.school} — {req.program_name}" if req.program_name and req.school else req.career_group_mn
+    prompt = (
+        f"Чи бол Монголын сурагч, оюутнуудад карьер төлөвлөж өгдөг зөвлөх.\n"
+        f"Хэрэглэгчийн сонирхсон чиглэл/хөтөлбөр: {target_desc}\n"
+        f"RIASEC оноо: {req.riasec_scores}\n\n"
+        f"Яг 4 алхамтай (1. Одоо / ЭЕШ бэлтгэл, 2. Их сургуулийн 1-2 курс, 3. Дадлага ба Төсөл 3-4 курс, 4. Төгсөөд ажиллах мэргэжил) "
+        f"Монгол хэлээр маш товч, практик замын зураг зохио. "
+        f"ЗӨВХӨН доорх JSON форматаар буцаа, өөр илүү тайлбар ба ```json тэмдэглэгээ бүү бич:\n"
+        f'[{{"step": "1. Одоо (ЭЕШ ба Суурь)", "title": "...", "items": ["...", "..."]}}, '
+        f'{{"step": "2. Их сургууль (1–2 курс)", "title": "...", "items": ["...", "..."]}}, '
+        f'{{"step": "3. Дадлага ба Төсөл (3–4 курс)", "title": "...", "items": ["...", "..."]}}, '
+        f'{{"step": "4. Карьер ба Ажлын байр", "title": "...", "items": ["...", "..."]}}]'
+    )
+    resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=[prompt])
+    raw = (resp.text or "").strip()
+    raw = re.sub(r"^```json\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+    try:
+        steps = json.loads(raw)
+    except Exception:
+        steps = [
+            {"step": "1. Одоо", "title": "ЭЕШ ба Суурь бэлтгэл", "items": [raw[:300]]}
+        ]
+    return {"target": target_desc, "steps": steps}
+
+
+# --- 3. Submissions & Live Stats (Supabase optional + local JSON persistence) ---
+class SubmissionRequest(BaseModel):
+    riasec_5: Dict[str, float]
+    holland_code: str
+    predicted_group: str
+    actual_major_or_interest: Optional[str] = None
+    is_adult_18_plus: bool = True
+
+
+@app.post("/submissions")
+def save_submission(req: SubmissionRequest):
+    if not req.is_adult_18_plus:
+        raise HTTPException(status_code=400, detail="Зөвхөн 18+ насны оролцогчийн хариултыг нэр хаяггүй хадгална.")
+    entry = {
+        "riasec_5": req.riasec_5,
+        "holland_code": req.holland_code,
+        "predicted_group": req.predicted_group,
+        "actual_major_or_interest": req.actual_major_or_interest,
+    }
+    existing = []
+    if SUBMISSIONS_PATH.exists():
+        with open(SUBMISSIONS_PATH, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    existing.append(entry)
+    with open(SUBMISSIONS_PATH, "w", encoding="utf-8") as f:
+        json.dump(existing, f, ensure_ascii=False, indent=2)
+    return {"status": "saved", "total_submissions": len(existing)}
+
+
+@app.get("/stats")
+def get_stats():
+    existing = []
+    if SUBMISSIONS_PATH.exists():
+        with open(SUBMISSIONS_PATH, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    counts: Dict[str, int] = {}
+    for item in existing:
+        g = item.get("predicted_group", "Other")
+        counts[g] = counts.get(g, 0) + 1
+    return {
+        "total_submissions": len(existing),
+        "programs_count": len(PROGRAMS),
+        "schools_count": len({p["school"] for p in PROGRAMS}),
+        "top_groups": sorted(counts.items(), key=lambda x: -x[1])[:5],
+    }
+
