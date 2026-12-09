@@ -24,12 +24,12 @@ import {
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const DIMS = ['R', 'I', 'A', 'S', 'E', 'C']
 const DIM_COLORS = {
-  R: '#e4ae3a',
-  I: '#4298b4',
-  A: '#88619a',
-  S: '#33a474',
-  E: '#e06d53',
-  C: '#5b687c',
+  R: '#74C365',
+  I: '#1E488F',
+  A: '#00804C',
+  S: '#001F3F',
+  E: '#DBE64C',
+  C: '#4b5d70',
 }
 
 const EESH_SUBJECTS = ['Математик', 'Физик', 'Англи хэл', 'Нийгэм судлал', 'Биологи', 'Хими', 'Монгол хэл']

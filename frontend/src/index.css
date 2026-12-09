@@ -1,19 +1,22 @@
 :root {
-  --bg: #f9fafb;
+  --bg: #F6F7ED;
   --card: #ffffff;
-  --text: #2c353d;
-  --muted: #6c7782;
-  --teal: #33a474;
-  --teal-dark: #28885f;
-  --teal-soft: #eaf6f1;
-  --purple: #88619a;
-  --purple-soft: #f3edf6;
-  --blue: #4298b4;
-  --blue-soft: #ebf5f8;
-  --amber: #e4ae3a;
-  --amber-soft: #fdf6e7;
-  --gray-circle: #9b9faa;
-  --border: #e6eaef;
+  --text: #001F3F;
+  --muted: #4b5d70;
+  --teal: #00804C;
+  --teal-dark: #00663c;
+  --teal-soft: #e6f4ec;
+  --mantis: #74C365;
+  --lime: #DBE64C;
+  --purple: #1E488F;
+  --purple-soft: #e8eef8;
+  --blue: #1E488F;
+  --blue-soft: #e8eef8;
+  --amber: #DBE64C;
+  --amber-soft: #fafbe6;
+  --midnight: #001F3F;
+  --gray-circle: #8d9aa6;
+  --border: #e1e5d8;
 }
 
 * {
@@ -143,10 +146,10 @@ body {
   transform: translateY(-1px);
 }
 
-.mega-pill.purple { background: #f3edf6; border-top: 3px solid var(--purple); }
-.mega-pill.teal { background: #eaf6f1; border-top: 3px solid var(--teal); }
-.mega-pill.blue { background: #ebf5f8; border-top: 3px solid var(--blue); }
-.mega-pill.amber { background: #fdf6e7; border-top: 3px solid var(--amber); }
+.mega-pill.purple { background: #e8eef8; border-top: 3px solid #1E488F; }
+.mega-pill.teal { background: #e6f4ec; border-top: 3px solid #00804C; }
+.mega-pill.blue { background: #edf7eb; border-top: 3px solid #74C365; }
+.mega-pill.amber { background: #fafbe6; border-top: 3px solid #DBE64C; }
 
 .step-badge {
   display: inline-block;
@@ -185,10 +188,12 @@ body {
   justify-content: center;
 }
 
-/* Hero Banner (16Personalities style) */
+/* Hero Banner (MP076 Midnight Mirage + Picture Book Green + Lime glow) */
 .hero-banner {
-  background: linear-gradient(135deg, #33a474 0%, #4298b4 100%);
-  color: #ffffff;
+  background: radial-gradient(circle at 18% 85%, rgba(219, 230, 76, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(116, 195, 101, 0.28) 0%, transparent 50%),
+    linear-gradient(135deg, #001F3F 0%, #1E488F 52%, #00804C 100%);
+  color: #F6F7ED;
   padding: 56px 20px 72px;
   text-align: center;
 }
@@ -456,10 +461,10 @@ body {
 
 /* === RESULTS PAGE === */
 .ce-hero {
-  background: radial-gradient(circle at 85% 20%, rgba(136, 97, 154, 0.35) 0%, transparent 50%),
-    radial-gradient(circle at 15% 80%, rgba(51, 164, 116, 0.25) 0%, transparent 50%),
-    linear-gradient(135deg, #161d26 0%, #1d2938 55%, #231e33 100%);
-  color: #ffffff;
+  background: radial-gradient(circle at 15% 88%, rgba(219, 230, 76, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 88% 22%, rgba(0, 128, 76, 0.35) 0%, transparent 50%),
+    linear-gradient(135deg, #001F3F 0%, #0a2b54 55%, #1E488F 100%);
+  color: #F6F7ED;
   padding: 44px 20px 52px;
 }
 
@@ -485,7 +490,7 @@ body {
 }
 
 .ce-hero h1 span.highlight {
-  color: #ffe28a;
+  color: #DBE64C;
 }
 
 .ce-archetype-tile {
@@ -550,10 +555,10 @@ body {
 }
 
 .ce-match-card:hover { transform: translateY(-3px); }
-.ce-match-card.tone-0 { background: linear-gradient(145deg, #33a474, #28885f); }
-.ce-match-card.tone-1 { background: linear-gradient(145deg, #4298b4, #2e7992); }
-.ce-match-card.tone-2 { background: linear-gradient(145deg, #88619a, #6c487d); }
-.ce-match-card.tone-3 { background: linear-gradient(145deg, #e4ae3a, #c7901f); }
+.ce-match-card.tone-0 { background: linear-gradient(145deg, #00804C, #006139); }
+.ce-match-card.tone-1 { background: linear-gradient(145deg, #1E488F, #133166); }
+.ce-match-card.tone-2 { background: linear-gradient(145deg, #001F3F, #1E488F); }
+.ce-match-card.tone-3 { background: linear-gradient(145deg, #74C365, #00804C); }
 
 .ce-match-pill {
   display: inline-flex;
@@ -582,8 +587,8 @@ body {
 
 /* Filter Bar + Program Grid */
 .ce-uni-box {
-  background: linear-gradient(135deg, #f3edf6 0%, #eaf6f1 100%);
-  border: 1px solid #e1e6ed;
+  background: linear-gradient(135deg, #edf7eb 0%, #e8eef8 100%);
+  border: 1px solid var(--border);
   border-radius: 22px;
   padding: 26px 24px;
 }
