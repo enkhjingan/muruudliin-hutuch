@@ -391,9 +391,6 @@ function ProgramFilterBar({
             <button type="button" className="site-footer-link" onClick={() => navigateTo('chat')}>
               AI Зөвлөх
             </button>
-            <button type="button" className="site-footer-link" onClick={() => navigateTo('about')}>
-              Төслийн тухай
-            </button>
           </div>
         </div>
       </footer>
@@ -446,6 +443,7 @@ export default function App() {
   const [programs, setPrograms] = useState([])
   const [programsTotal, setProgramsTotal] = useState(0)
   const [programsPage, setProgramsPage] = useState(1)
+  const [programsLoading, setProgramsLoading] = useState(false)
   const PROGRAMS_PAGE_SIZE = 12
   const [ownershipFilter, setOwnershipFilter] = useState('Бүгд')
   const [cityFilter, setCityFilter] = useState('Бүгд')
@@ -490,6 +488,7 @@ export default function App() {
 
   const fetchFilteredPrograms = async (groupsOverride = null, pageOverride = 1) => {
     setProgramsPage(pageOverride)
+    setProgramsLoading(true)
     const groups =
       groupsOverride !== null
         ? groupsOverride
@@ -522,6 +521,8 @@ export default function App() {
       }
     } catch {
       // ignore transient error
+    } finally {
+      setProgramsLoading(false)
     }
   }
 
@@ -1118,20 +1119,42 @@ export default function App() {
               )}
             </div>
 
-            <div className="uni-grid-clean">
-              {programs.map((p) => (
-                <ProgramCard
-                  key={p.id}
-                  p={p}
-                  isCompared={compareList.some((c) => c.id === p.id)}
-                  onToggleCompare={toggleCompare}
-                  onAskAI={(prog) => {
-                    openChatOnly()
-                    sendChat(`${prog.school}-ийн "${prog.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
+            {programsLoading ? (
+              <div className="empty-programs-box">Хөтөлбөрүүдийг ачаалж байна...</div>
+            ) : programs.length === 0 ? (
+              <div className="empty-programs-box">
+                <div>Тохирох хөтөлбөр олдсонгүй. Шүүлтүүрээ өөрчилж дахин оролдоно уу.</div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  style={{ marginTop: 12 }}
+                  onClick={() => {
+                    setSearchText('')
+                    setOwnershipFilter('Бүгд')
+                    setCityFilter('Бүгд')
+                    setEeshScores({})
+                    setSelectedFieldGroup('')
                   }}
-                />
-              ))}
-            </div>
+                >
+                  Шүүлтүүр цэвэрлэх
+                </button>
+              </div>
+            ) : (
+              <div className="uni-grid-clean">
+                {programs.map((p) => (
+                  <ProgramCard
+                    key={p.id}
+                    p={p}
+                    isCompared={compareList.some((c) => c.id === p.id)}
+                    onToggleCompare={toggleCompare}
+                    onAskAI={(prog) => {
+                      openChatOnly()
+                      sendChat(`${prog.school}-ийн "${prog.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
+                    }}
+                  />
+                ))}
+              </div>
+            )}
 
             <PaginationBar
               page={programsPage}
@@ -1182,6 +1205,7 @@ export default function App() {
               chatLoading={chatLoading}
               onSendChat={sendChat}
               formatCleanText={formatCleanText}
+              prediction={prediction}
             />
           </div>
 
@@ -1687,6 +1711,7 @@ export default function App() {
               chatLoading={chatLoading}
               onSendChat={sendChat}
               formatCleanText={formatCleanText}
+              prediction={prediction}
             />
           </section>
 
@@ -1769,9 +1794,6 @@ export default function App() {
             </button>
             <button type="button" className="site-footer-link" onClick={() => navigateTo('chat')}>
               AI Зөвлөх
-            </button>
-            <button type="button" className="site-footer-link" onClick={() => navigateTo('about')}>
-              Төслийн тухай
             </button>
           </div>
         </div>

@@ -1,34 +1,63 @@
 import React, { useState } from 'react'
 import { ArrowUp, Check, ChevronDown, ExternalLink, GitFork, Sparkles } from 'lucide-react'
 
-const SUGGESTED_CARDS = [
-  {
-    tag: 'ЭЕШ тооцоолол',
-    title: 'МУИС-ийн тооцоолсон оноо',
-    prompt: 'МУИС-ийн тооцоолсон оноог яаж боддог вэ?',
-  },
-  {
-    tag: 'IT & Инженер',
-    title: 'ШУТИС-ийн босго оноо',
-    prompt: 'ШУТИС-ийн босго оноо ба IT хөтөлбөрүүд?',
-  },
-  {
-    tag: 'Анагаах & Тэтгэлэг',
-    title: 'АШУҮИС элсэлт ба тэтгэлэг',
-    prompt: 'АШУҮИС-ийн тэтгэлэг ба элсэлтийн шалгалт?',
-  },
-  {
-    tag: 'Англи хэл & Бизнес',
-    title: 'СЭЗИС-ийн хэлний шаардлага',
-    prompt: 'СЭЗИС-ийн англи хэлний шаардлага?',
-  },
-]
+function getDynamicSuggestions(messages, prediction) {
+  const userMsgs = messages.filter((m) => m.role === 'user')
+  const lastUser = userMsgs[userMsgs.length - 1]?.content?.toLowerCase() || ''
+  const lastBot = [...messages].reverse().find((m) => m.role === 'bot')?.content?.toLowerCase() || ''
+  const context = `${lastUser} ${lastBot}`
 
-const REASONING_BRANCHES = [
-  { id: 'kw', title: 'Түлхүүр үг шүүлт', note: 'Сургууль, хөтөлбөрийн нэрээр тааруулах', score: 81 },
-  { id: 'vec', title: 'Вектор утгын хайлт', note: 'Gemini Embedding-ээр ойр хэсгийг олох', score: 89 },
-  { id: 'rag', title: 'Hybrid RAG + Эх сурвалж', note: 'Албан ёсны журам, линкээр баталгаажуулах', score: 96, chosen: true },
-]
+  if (!userMsgs.length) {
+    const topField = prediction?.top_3?.[0]?.career_group_mn
+    const firstPrompt = topField
+      ? `${topField} чиглэлээр Монголын аль их сургуулиуд сайн бэ?`
+      : 'МУИС-ийн тооцоолсон оноог яаж боддог вэ?'
+    return [
+      { tag: 'Зөвлөгөө', prompt: firstPrompt },
+      { tag: 'IT & Инженер', prompt: 'ШУТИС-ийн босго оноо ба IT хөтөлбөрүүд?' },
+      { tag: 'Анагаах', prompt: 'АШУҮИС-ийн тэтгэлэг ба элсэлтийн шалгалт?' },
+      { tag: 'Бизнес', prompt: 'СЭЗИС-ийн англи хэлний шаардлага?' },
+    ]
+  }
+
+  if (context.includes('шутис') || context.includes('must')) {
+    return [
+      { tag: 'Харьцуулалт', prompt: 'ШУТИС болон МУИС-ийн IT хөтөлбөрийн ялгаа юу вэ?' },
+      { tag: 'Босго оноо', prompt: 'ШУТИС-ийн элсэлтэд ямар ЭЕШ-ын хичээл шаарддаг вэ?' },
+      { tag: 'Тэтгэлэг', prompt: 'ШУТИС болон БЗС-ийн сургалтын төлбөрийн зээл яаж авдаг вэ?' },
+    ]
+  }
+
+  if (context.includes('муис') || context.includes('num')) {
+    return [
+      { tag: 'Хөтөлбөр', prompt: 'МУИС-ийн Компьютерийн ухаан, Програм хангамжийн босго оноо хэд вэ?' },
+      { tag: 'Тэтгэлэг', prompt: 'МУИС-д ямар тэтгэлгүүд байдаг вэ?' },
+      { tag: 'Харьцуулалт', prompt: 'МУИС ба СЭЗИС-ийн бизнесийн хөтөлбөр аль нь дээр вэ?' },
+    ]
+  }
+
+  if (context.includes('ашуүис') || context.includes('анагаах')) {
+    return [
+      { tag: 'Шалгалт', prompt: 'АШУҮИС-ийн Анагаахын элсэлтэд Хими, Биологийн босго оноо хэд вэ?' },
+      { tag: 'Төлбөр', prompt: 'АШУҮИС-ийн оюутнууд ямар тэтгэлэгт хамрагдах боломжтой вэ?' },
+      { tag: 'Хувилбар', prompt: 'Этүгэн их сургуулийн анагаахын хөтөлбөр ямар вэ?' },
+    ]
+  }
+
+  if (context.includes('сэзис') || context.includes('ufe')) {
+    return [
+      { tag: 'Шалгалт', prompt: 'СЭЗИС-д элсэхэд Математик, Англи хэлний босго оноо хэд вэ?' },
+      { tag: 'Хөтөлбөр', prompt: 'СЭЗИС-ийн Санхүү, Нягтлан бодох бүртгэлийн онцлог?' },
+      { tag: 'Тэтгэлэг', prompt: 'СЭЗИС-ийн элсэгчдэд олгодог тэтгэлгүүд юу вэ?' },
+    ]
+  }
+
+  return [
+    { tag: 'ЭЕШ', prompt: 'Элсэлтийн ерөнхий шалгалтын тооцоолсон оноог яаж боддог вэ?' },
+    { tag: 'Зээл & Тэтгэлэг', prompt: 'Боловсролын зээлийн сан (БЗС)-гийн шаардлага юу вэ?' },
+    { tag: 'Сургууль', prompt: 'Миний сонирхолд тохирох хөтөлбөр аль сургуульд байгаа вэ?' },
+  ]
+}
 
 export default function BranchingChatPanel({
   messages,
@@ -37,10 +66,11 @@ export default function BranchingChatPanel({
   chatLoading,
   onSendChat,
   formatCleanText,
+  prediction,
 }) {
-  const [approachesOpen, setApproachesOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const hasUserAsked = messages.some((m) => m.role === 'user')
-  const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user')
+  const suggestions = getDynamicSuggestions(messages, prediction)
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -53,71 +83,51 @@ export default function BranchingChatPanel({
       <div className="branch-chat-scroll">
         {!hasUserAsked && (
           <div className="branch-empty-state">
-            <svg viewBox="0 0 176 70" className="branch-svg" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 176 56" className="branch-svg" fill="none" aria-hidden="true">
               <path
-                d="M88 6V22M28 57V42Q28 32 38 32H138Q148 32 148 42V57M88 32V57"
+                d="M88 6V18M34 46V34Q34 26 42 26H134Q142 26 142 34V46M88 26V46"
                 stroke="currentColor"
-                strokeWidth="1.6"
+                strokeWidth="1.5"
               />
-              {[28, 88, 148].map((x) => (
-                <circle key={x} cx={x} cy="60" r="5" fill="#ffffff" stroke="#d5daf0" strokeWidth="2" />
+              {[34, 88, 142].map((x) => (
+                <circle key={x} cx={x} cy="49" r="4.5" fill="#ffffff" stroke="#d5daf0" strokeWidth="2" />
               ))}
-              <circle cx="88" cy="7" r="6" fill="#4767DB" />
+              <circle cx="88" cy="7" r="5" fill="#4767DB" />
             </svg>
-            <div className="branch-empty-title">Нэг асуулт. Олон эх сурвалжтай зам.</div>
+            <div className="branch-empty-title">Албан ёсны эх сурвалжтай AI зөвлөх</div>
             <p className="branch-empty-sub">
               {messages[0]?.content ||
-                'Монголын их, дээд сургуулиудын 26 албан ёсны баримтаас шүүж, эх сурвалжтай хариулт өгнө.'}
+                'Монголын их сургуулиудын 26 албан ёсны баримтаас шүүж хариулна.'}
             </p>
           </div>
         )}
 
         {hasUserAsked && (
-          <div className="branch-reasoning-box">
-            <div className="branch-reasoning-head">
-              {chatLoading ? (
-                <GitFork size={14} color="#4767DB" />
-              ) : (
-                <Check size={14} color="#4767DB" />
-              )}
+          <div className="branch-status-bar">
+            <button
+              type="button"
+              className="branch-status-btn"
+              onClick={() => setDetailsOpen((v) => !v)}
+            >
+              {chatLoading ? <GitFork size={14} color="#4767DB" /> : <Check size={14} color="#4767DB" />}
               <span>
                 {chatLoading
-                  ? `Асуултыг шинжилж, 3 хайлтын замаас сонгож байна...`
-                  : `Сонгосон арга: Hybrid RAG + Эх сурвалж (${lastUserMsg?.content?.slice(0, 42) || ''}...)`}
+                  ? '26 албан ёсны баримтаас хайж байна...'
+                  : '26 баримтаас Hybrid RAG (Түлхүүр үг + Gemini Embedding)-ээр шүүж хариуллаа'}
               </span>
-            </div>
-
-            <div className="branch-cards-row">
-              {REASONING_BRANCHES.filter((b) => chatLoading || approachesOpen || b.chosen).map((b, idx) => (
-                <div key={b.id} className={`branch-mini-card ${b.chosen && !chatLoading ? 'chosen' : ''}`}>
-                  <div className="branch-mini-top">
-                    <span>{b.chosen && !chatLoading ? 'Сонгосон зам' : `Арга 0${idx + 1}`}</span>
-                    {b.chosen && !chatLoading && <Check size={12} />}
-                  </div>
-                  <div className="branch-mini-title">{b.title}</div>
-                  <div className="branch-mini-note">{b.note}</div>
-                  <div className="branch-score-row">
-                    <div className="branch-score-track">
-                      <div className="branch-score-fill" style={{ width: `${chatLoading ? 65 : b.score}%` }} />
-                    </div>
-                    <span>{chatLoading ? '…' : b.score}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {!chatLoading && (
-              <button
-                type="button"
-                className="branch-toggle-btn"
-                onClick={() => setApproachesOpen((v) => !v)}
-              >
+              {!chatLoading && (
                 <ChevronDown
-                  size={13}
-                  style={{ transform: approachesOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
+                  size={14}
+                  style={{ marginLeft: 'auto', transform: detailsOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
                 />
-                {approachesOpen ? 'Бусад аргачлалыг нуух' : 'Өөр 2 хайлтын аргачлал харах'}
-              </button>
+              )}
+            </button>
+            {detailsOpen && !chatLoading && (
+              <div className="branch-status-details">
+                <span>1. Түлхүүр үгээр сургууль/хөтөлбөр тааруулах</span>
+                <span>2. Gemini Embedding вектор хайлт</span>
+                <span>3. Эх сурвалжийн линкээр баталгаажуулах</span>
+              </div>
             )}
           </div>
         )}
@@ -157,56 +167,41 @@ export default function BranchingChatPanel({
         </div>
       </div>
 
-      {/* Suggestion Cards */}
-      <div className="suggestion-grid">
-        {SUGGESTED_CARDS.map((item) => (
+      {/* Dynamic Follow-up Suggestions */}
+      <div className="suggestion-strip">
+        {suggestions.map((item) => (
           <button
             key={item.prompt}
             type="button"
-            className="suggestion-card"
+            className="suggestion-pill"
             disabled={chatLoading}
             onClick={() => onSendChat(item.prompt)}
           >
-            <div className="suggestion-card-top">
-              <span className="suggestion-tag">
-                <Sparkles size={11} /> {item.tag}
-              </span>
-              <ArrowUp size={13} style={{ transform: 'rotate(45deg)', opacity: 0.6 }} />
-            </div>
-            <div className="suggestion-title">{item.title}</div>
-            <div className="suggestion-prompt">{item.prompt}</div>
+            <span className="suggestion-pill-tag">
+              <Sparkles size={11} /> {item.tag}
+            </span>
+            <span className="suggestion-pill-text">{item.prompt}</span>
           </button>
         ))}
       </div>
 
-      {/* Composer */}
+      {/* Compact Composer */}
       <form className="branch-composer" onSubmit={handleSubmit}>
-        <textarea
-          rows={1}
+        <input
+          type="text"
           value={chatInput}
           disabled={chatLoading}
           onChange={(e) => setChatInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              handleSubmit(e)
-            }
-          }}
           placeholder="Их сургууль, хөтөлбөр, ЭЕШ-ын талаар асуугаарай..."
         />
-        <div className="branch-composer-bar">
-          <span className="branch-composer-hint">
-            <GitFork size={12} /> 26 албан ёсны баримтаас эх сурвалжтай хариулна
-          </span>
-          <button
-            type="submit"
-            className="branch-send-btn"
-            disabled={chatLoading || !chatInput.trim()}
-            aria-label="Илгээх"
-          >
-            <ArrowUp size={16} />
-          </button>
-        </div>
+        <button
+          type="submit"
+          className="branch-send-btn"
+          disabled={chatLoading || !chatInput.trim()}
+          aria-label="Илгээх"
+        >
+          <ArrowUp size={16} />
+        </button>
       </form>
     </div>
   )
