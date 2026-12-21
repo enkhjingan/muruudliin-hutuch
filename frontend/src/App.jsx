@@ -20,6 +20,7 @@ import {
   BarChart3,
   BookOpen,
 } from 'lucide-react'
+import BranchingChatPanel from './components/BranchingChatPanel.jsx'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const DIMS = ['R', 'I', 'A', 'S', 'E', 'C']
@@ -363,6 +364,39 @@ function ProgramFilterBar({
           ))}
         </div>
       )}
+
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '1rem', color: '#161E38', marginBottom: 4 }}>
+              Мөрөөдлийн Хөтөч · Dream Guide AI
+            </div>
+            <div style={{ fontSize: '0.82rem', color: '#5c6584', lineHeight: 1.5 }}>
+              AI Changemakers 100x100 · 6-р баг (Level C: ML + GenAI RAG)
+              <br />
+              O*NET 923 профайл · 19+ сургуулийн 26 албан ёсны баримт · 654 хөтөлбөр
+            </div>
+          </div>
+
+          <div className="site-footer-links">
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('landing')}>
+              Нүүр
+            </button>
+            <button type="button" className="site-footer-link" onClick={handleStartQuiz}>
+              Мэргэжлийн сорил
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('universities')}>
+              Их сургуулиуд
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('chat')}>
+              AI Зөвлөх
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('about')}>
+              Төслийн тухай
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
@@ -1140,48 +1174,15 @@ export default function App() {
             өөрийн хөгжлийн замын зургаа үүсгээрэй.
           </p>
 
-          <div className="chat-card" style={{ marginBottom: 24 }}>
-            <div className="chat-messages">
-              {messages.map((m, idx) => (
-                <div key={idx} className={`msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}`}>
-                  <div>{m.role === 'bot' ? formatCleanText(m.content) : m.content}</div>
-                  {m.sources && m.sources.length > 0 && (
-                    <div className="sources-wrap">
-                      {m.sources.map((s, sIdx) => (
-                        <a key={sIdx} href={s.source_url || '#'} target="_blank" rel="noreferrer" className="source-chip">
-                          <span>[{sIdx + 1}] {s.school}</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {chatLoading && <div className="msg msg-bot" style={{ opacity: 0.7 }}>Эх сурвалжуудаас хайж хариулт бэлдэж байна...</div>}
-            </div>
-
-            <div className="quick-prompts">
-              {[
-                'МУИС-ийн тооцоолсон оноог яаж боддог вэ?',
-                'ШУТИС-ийн босго оноо ба IT хөтөлбөрүүд?',
-                'АШУҮИС-ийн тэтгэлэг ба элсэлтийн шалгалт?',
-                'СЭЗИС-ийн англи хэлний шаардлага?',
-              ].map((q) => (
-                <button key={q} className="quick-btn" onClick={() => sendChat(q)}>{q}</button>
-              ))}
-            </div>
-
-            <form className="chat-input-row" onSubmit={(e) => { e.preventDefault(); sendChat() }}>
-              <input
-                type="text"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Их сургууль, хөтөлбөр, ЭЕШ-ын талаар асуугаарай..."
-              />
-              <button className="btn btn-teal" type="submit" style={{ padding: '12px 18px' }} disabled={chatLoading || !chatInput.trim()}>
-                <Send size={17} />
-              </button>
-            </form>
+          <div style={{ marginBottom: 24 }}>
+            <BranchingChatPanel
+              messages={messages}
+              chatInput={chatInput}
+              setChatInput={setChatInput}
+              chatLoading={chatLoading}
+              onSendChat={sendChat}
+              formatCleanText={formatCleanText}
+            />
           </div>
 
           <div className="card">
@@ -1671,85 +1672,22 @@ export default function App() {
 
           {/* 6. Interactive RAG Chatbot */}
           <section className="ce-section" ref={chatSectionRef}>
-            <div className="chat-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                <MessageCircle size={22} color="#4767DB" />
-                <div>
-                  <h3 style={{ margin: 0 }}>Мөрөөдлийн Хөтөч AI — Эх сурвалжтай зөвлөх</h3>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
-                    Албан ёсны их сургуулийн журам болон 19+ сургуулийн мэдээллээс хариулна
-                  </div>
-                </div>
-              </div>
-
-              <div className="chat-messages">
-                {messages.map((m, idx) => (
-                  <div key={idx} className={`msg ${m.role === 'user' ? 'msg-user' : 'msg-bot'}`}>
-                    <div>{m.role === 'bot' ? formatCleanText(m.content) : m.content}</div>
-                    {m.sources && m.sources.length > 0 && (
-                      <div className="sources-wrap">
-                        {m.sources.map((s, sIdx) => (
-                          <a
-                            key={sIdx}
-                            href={s.source_url || '#'}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="source-chip"
-                            title={s.title}
-                          >
-                            <span>
-                              [{sIdx + 1}] {s.school}
-                            </span>
-                            <ExternalLink size={11} />
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {chatLoading && (
-                  <div className="msg msg-bot" style={{ opacity: 0.7 }}>
-                    Эх сурвалжуудаас хайж хариулт бэлдэж байна...
-                  </div>
-                )}
-              </div>
-
-              <div className="quick-prompts">
-                {[
-                  'МУИС-ийн тооцоолсон оноог яаж боддог вэ?',
-                  'ШУТИС-ийн босго оноо ба IT хөтөлбөрүүд?',
-                  'АШУҮИС-ийн тэтгэлэг ба элсэлтийн шалгалт?',
-                  'СЭЗИС-ийн англи хэлний шаардлага?',
-                ].map((q) => (
-                  <button key={q} className="quick-btn" onClick={() => sendChat(q)}>
-                    {q}
-                  </button>
-                ))}
-              </div>
-
-              <form
-                className="chat-input-row"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  sendChat()
-                }}
-              >
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Их сургууль, хөтөлбөр, ЭЕШ-ын талаар асуугаарай..."
-                />
-                <button
-                  className="btn btn-teal"
-                  type="submit"
-                  style={{ padding: '12px 18px' }}
-                  disabled={chatLoading || !chatInput.trim()}
-                >
-                  <Send size={17} />
-                </button>
-              </form>
+            <div style={{ marginBottom: 14 }}>
+              <h2 className="ce-section-title" style={{ marginBottom: 4 }}>
+                Мөрөөдлийн Хөтөч AI — Эх сурвалжтай зөвлөх
+              </h2>
+              <p className="ce-section-sub" style={{ marginBottom: 0 }}>
+                Албан ёсны их сургуулийн журам болон 19+ сургуулийн мэдээллээс хариулна
+              </p>
             </div>
+            <BranchingChatPanel
+              messages={messages}
+              chatInput={chatInput}
+              setChatInput={setChatInput}
+              chatLoading={chatLoading}
+              onSendChat={sendChat}
+              formatCleanText={formatCleanText}
+            />
           </section>
 
           {/* 7. Anonymous 18+ Research Sample & Live Stats */}
@@ -1805,6 +1743,39 @@ export default function App() {
           )}
         </div>
       )}
+
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div>
+            <div style={{ fontWeight: 800, fontSize: '1rem', color: '#161E38', marginBottom: 4 }}>
+              Мөрөөдлийн Хөтөч · Dream Guide AI
+            </div>
+            <div style={{ fontSize: '0.82rem', color: '#5c6584', lineHeight: 1.5 }}>
+              AI Changemakers 100x100 · 6-р баг (Level C: ML + GenAI RAG)
+              <br />
+              O*NET 923 профайл · 19+ сургуулийн 26 албан ёсны баримт · 654 хөтөлбөр
+            </div>
+          </div>
+
+          <div className="site-footer-links">
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('landing')}>
+              Нүүр
+            </button>
+            <button type="button" className="site-footer-link" onClick={handleStartQuiz}>
+              Мэргэжлийн сорил
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('universities')}>
+              Их сургуулиуд
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('chat')}>
+              AI Зөвлөх
+            </button>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('about')}>
+              Төслийн тухай
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

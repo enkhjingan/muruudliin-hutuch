@@ -1328,3 +1328,337 @@ body {
 .chat-input-row input:focus {
   border-color: var(--teal);
 }
+
+
+/* --- Branching Reasoning Chat Panel & Suggestion Cards --- */
+.branch-chat-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #d5daf0;
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 18px 44px rgba(22, 30, 56, 0.06);
+}
+
+.branch-chat-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.branch-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 12px 10px;
+}
+
+.branch-svg {
+  width: 176px;
+  height: 70px;
+  color: #8a94b8;
+  margin-bottom: 12px;
+}
+
+.branch-empty-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #161E38;
+  letter-spacing: -0.01em;
+}
+
+.branch-empty-sub {
+  margin: 6px 0 0;
+  max-width: 480px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #5c6584;
+}
+
+.branch-reasoning-box {
+  background: #f4f5fa;
+  border: 1px solid #e1e5f5;
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.branch-reasoning-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #3A3A7B;
+  margin-bottom: 10px;
+}
+
+.branch-cards-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.branch-mini-card {
+  background: #ffffff;
+  border: 1px solid #d5daf0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #161E38;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.branch-mini-card.chosen {
+  background: linear-gradient(135deg, #4767DB 0%, #3A3A7B 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(71, 103, 219, 0.22);
+}
+
+.branch-mini-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.branch-mini-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.branch-mini-note {
+  font-size: 0.73rem;
+  line-height: 1.35;
+  opacity: 0.82;
+}
+
+.branch-score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.branch-score-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(163, 177, 228, 0.3);
+  overflow: hidden;
+}
+
+.branch-score-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #4767DB;
+  transition: width 0.3s ease;
+}
+
+.branch-mini-card.chosen .branch-score-fill {
+  background: #ffffff;
+}
+
+.branch-toggle-btn {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5c6584;
+  cursor: pointer;
+}
+
+.branch-toggle-btn:hover {
+  color: #4767DB;
+}
+
+.suggestion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .suggestion-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.suggestion-card {
+  text-align: left;
+  background: #f8f9fd;
+  border: 1px solid #d5daf0;
+  border-radius: 14px;
+  padding: 11px 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.suggestion-card:hover:not(:disabled) {
+  border-color: #4767DB;
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(71, 103, 219, 0.1);
+}
+
+.suggestion-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.suggestion-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #4767DB;
+}
+
+.suggestion-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.suggestion-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #161E38;
+}
+
+.suggestion-prompt {
+  font-size: 0.77rem;
+  color: #5c6584;
+  line-height: 1.35;
+}
+
+.branch-composer {
+  border: 1px solid #d5daf0;
+  background: #f8f9fd;
+  border-radius: 18px;
+  padding: 10px 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.branch-composer:focus-within {
+  border-color: #4767DB;
+  background: #ffffff;
+}
+
+.branch-composer textarea {
+  width: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #161E38;
+  padding: 4px 4px 8px;
+}
+
+.branch-composer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.branch-composer-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #5c6584;
+  font-weight: 600;
+}
+
+.branch-send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: none;
+  background: #4767DB;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+}
+
+.branch-send-btn:hover:not(:disabled) {
+  background: #3A3A7B;
+}
+
+.branch-send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* --- Site Footer --- */
+.site-footer {
+  margin-top: 72px;
+  padding: 36px 24px 40px;
+  border-top: 1px solid #d5daf0;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.site-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.site-footer-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3A3A7B;
+  cursor: pointer;
+}
+
+.site-footer-link:hover {
+  color: #4767DB;
+  text-decoration: underline;
+}
