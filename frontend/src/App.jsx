@@ -1283,12 +1283,11 @@ export default function App() {
                 <h3 style={{ margin: 0 }}>ML Загварын Үнэлгээ</h3>
               </div>
               <p style={{ fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.5 }}>
-                O*NET (923 бодит мэргэжлийн RIASEC профайл, 21 салбар) дээр 3 загвар харьцуулсан:
+                O*NET (923 бодит мэргэжлийн RIASEC профайл) дээр 6 том бүлэг болон 21 нарийн салбараар харьцуулсан:
               </p>
-              <ul style={{ fontSize: '0.88rem', paddingLeft: 18, lineHeight: 1.7 }}>
-                <li><strong>Random Forest (Шилдэг):</strong> Accuracy 61.1%, F1 60.0%</li>
-                <li><strong>Logistic Regression:</strong> Accuracy 57.3%, F1 57.9%</li>
-                <li><strong>MLP (Neural Net):</strong> Accuracy 53.5%, F1 47.2%</li>
+              <ul style={{ fontSize: '0.86rem', paddingLeft: 18, lineHeight: 1.65 }}>
+                <li><strong>6 том чиглэл (+ FE):</strong> Extra Trees <strong>85.4%</strong> (F1 85.2%), Random Forest <strong>83.2%</strong>, MLP <strong>76.8%</strong></li>
+                <li><strong>21 нарийн салбар:</strong> Random Forest <strong>61.1%</strong> (F1 60.0%), Logistic Regression 57.3%, MLP 53.5%</li>
               </ul>
             </div>
 
@@ -1302,7 +1301,7 @@ export default function App() {
               </p>
               <ul style={{ fontSize: '0.88rem', paddingLeft: 18, lineHeight: 1.7 }}>
                 <li><strong>20 тест асуултын шалгалт:</strong> 20/20 (100%) эх сурвалж оноолт</li>
-                <li><strong>Хөтөлбөрийн сан:</strong> 13 сургуулийн 660 хөтөлбөр</li>
+                <li><strong>Хөтөлбөрийн сан:</strong> 13 сургуулийн 654 хөтөлбөр</li>
               </ul>
             </div>
 

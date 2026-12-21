@@ -1,0 +1,6 @@
+Загвар,Accuracy,F1 (weighted),F1 (macro)
+Extra Trees (+ FE),0.854,0.852,0.833
+Random Forest (+ FE),0.832,0.831,0.828
+Gradient Boosting (+ FE),0.822,0.82,0.801
+Logistic Regression (+ FE),0.778,0.774,0.741
+MLP (Neural Net + FE),0.768,0.761,0.731
