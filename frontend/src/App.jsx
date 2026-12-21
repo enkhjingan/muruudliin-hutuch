@@ -382,7 +382,7 @@ function ProgramFilterBar({
             <button type="button" className="site-footer-link" onClick={() => navigateTo('landing')}>
               Нүүр
             </button>
-            <button type="button" className="site-footer-link" onClick={handleStartQuiz}>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('quiz')}>
               Мэргэжлийн сорил
             </button>
             <button type="button" className="site-footer-link" onClick={() => navigateTo('universities')}>
@@ -1761,7 +1761,7 @@ export default function App() {
             <button type="button" className="site-footer-link" onClick={() => navigateTo('landing')}>
               Нүүр
             </button>
-            <button type="button" className="site-footer-link" onClick={handleStartQuiz}>
+            <button type="button" className="site-footer-link" onClick={() => navigateTo('quiz')}>
               Мэргэжлийн сорил
             </button>
             <button type="button" className="site-footer-link" onClick={() => navigateTo('universities')}>
