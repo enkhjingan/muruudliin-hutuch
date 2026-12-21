@@ -21,7 +21,7 @@ import {
   BookOpen,
 } from 'lucide-react'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_URL =  import.meta.env.VITE_API_URL || ''
 const DIMS = ['R', 'I', 'A', 'S', 'E', 'C']
 const DIM_COLORS = {
   R: '#7692FF',
