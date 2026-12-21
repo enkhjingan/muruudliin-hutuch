@@ -401,26 +401,56 @@ function ProgramFilterBar({
 function PaginationBar({ page, total, pageSize, onPageChange }) {
   if (total <= pageSize) return null
   const maxPage = Math.ceil(total / pageSize)
+
+  const getPageItems = () => {
+    if (maxPage <= 7) {
+      return Array.from({ length: maxPage }, (_, i) => i + 1)
+    }
+    const items = [1]
+    if (page > 3) items.push('...')
+    const start = Math.max(2, page - 1)
+    const end = Math.min(maxPage - 1, page + 1)
+    for (let p = start; p <= end; p++) items.push(p)
+    if (page < maxPage - 2) items.push('...')
+    items.push(maxPage)
+    return items
+  }
+
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+    <div className="pagination-bar">
       <button
-        className="btn-secondary"
+        type="button"
+        className="page-nav-btn"
         disabled={page <= 1}
         onClick={() => onPageChange(Math.max(1, page - 1))}
-        style={{ padding: '8px 16px', opacity: page <= 1 ? 0.45 : 1, cursor: page <= 1 ? 'not-allowed' : 'pointer' }}
       >
         ← Өмнөх
       </button>
-      <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#161E38', padding: '0 8px' }}>
-        Хуудас {page} / {maxPage}
-      </span>
+
+      {getPageItems().map((item, idx) =>
+        item === '...' ? (
+          <span key={`e-${idx}`} className="page-ellipsis">
+            ...
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            className={`page-num-btn ${item === page ? 'active' : ''}`}
+            onClick={() => onPageChange(item)}
+          >
+            {item}
+          </button>
+        )
+      )}
+
       <button
-        className="btn-secondary"
+        type="button"
+        className="page-nav-btn"
         disabled={page >= maxPage}
         onClick={() => onPageChange(Math.min(maxPage, page + 1))}
-        style={{ padding: '8px 16px', opacity: page >= maxPage ? 0.45 : 1, cursor: page >= maxPage ? 'not-allowed' : 'pointer' }}
       >
-        Дараах →
+        Дараагийн →
       </button>
     </div>
   )
