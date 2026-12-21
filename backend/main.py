@@ -366,6 +366,7 @@ class ProgramFilterRequest(BaseModel):
     city: Optional[str] = "Бүгд"
     search: Optional[str] = ""
     limit: int = 18
+    offset: int = 0
 
 
 @app.post("/programs/filter")
@@ -420,14 +421,13 @@ def filter_programs(req: ProgramFilterRequest):
         for r in results:
             by_school.setdefault(r["school"], []).append(r)
         idx = 0
-        while len(diversified) < req.limit:
+        total_len = len(results)
+        while len(diversified) < total_len:
             added = False
             for sc in sorted(by_school.keys()):
                 if idx < len(by_school[sc]):
                     diversified.append(by_school[sc][idx])
                     added = True
-                    if len(diversified) >= req.limit:
-                        break
             if not added:
                 break
             idx += 1
@@ -435,7 +435,10 @@ def filter_programs(req: ProgramFilterRequest):
 
     for r in results:
         r.pop("_rank", None)
-    return {"total": len(results), "programs": results[: req.limit]}
+    total_count = len(results)
+    start = max(0, req.offset)
+    end = start + max(1, req.limit)
+    return {"total": total_count, "programs": results[start:end]}
 
 
 @app.get("/programs/grouped")

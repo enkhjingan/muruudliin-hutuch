@@ -3275,34 +3275,6 @@
     "source_url": "https://www.ihsurguuli.com/surguuli/mnums"
   },
   {
-    "id": "mnums_79",
-    "school": "АШУҮИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Жагсаалтаар сонгох хөтөлбөрт хоёр хичээлийн нийлбэр оноогоор эрэмбэлнэ (4.4.2).",
-    "subjects": [
-      "Ур чадвар"
-    ],
-    "min_score": 480,
-    "max_threshold": 480,
-    "career_group": "Other",
-    "source_url": "https://www.ihsurguuli.com/surguuli/mnums"
-  },
-  {
-    "id": "mnums_80",
-    "school": "АШУҮИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Олон улсын шалгалтаа БҮТ-ээр дүйцүүлж батламж авсан бол ЭШ-ын оноогүй элсэх эрхтэй (4.7.4).",
-    "subjects": [
-      "Англи хэл"
-    ],
-    "min_score": 600,
-    "max_threshold": 600,
-    "career_group": "Other",
-    "source_url": "https://www.ihsurguuli.com/surguuli/mnums"
-  },
-  {
     "id": "mnums_81",
     "school": "АШУҮИС",
     "ownership": "Төрийн өмчит",
@@ -7048,18 +7020,6 @@
     "source_url": "https://www.ihsurguuli.com/surguuli/must"
   },
   {
-    "id": "must_173",
-    "school": "ШУТИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Суурь шалгалтын 2 хичээлээс хамгийн өндрийг 70%, дагалдах 2 хичээлээс хамгийн өндрийг 30%-иар тооцно.",
-    "subjects": [],
-    "min_score": 430,
-    "max_threshold": 490,
-    "career_group": "Other",
-    "source_url": "https://www.ihsurguuli.com/surguuli/must"
-  },
-  {
     "id": "must_174",
     "school": "ШУТИС",
     "ownership": "Төрийн өмчит",
@@ -9875,18 +9835,6 @@
     "source_url": "https://www.ihsurguuli.com/surguuli/num"
   },
   {
-    "id": "num_178",
-    "school": "МУИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Суурь шалгалтын хичээлүүдээс хамгийн өндөр оноотойг 0.7-оор, дагалдах шалгалтынхаас хамгийн өндрийг 0.3-аар үржүүлж нэмнэ (журмын 5.4).",
-    "subjects": [],
-    "min_score": 430,
-    "max_threshold": 490,
-    "career_group": "Farming & Fishing",
-    "source_url": "https://www.ihsurguuli.com/surguuli/num"
-  },
-  {
     "id": "otgontenger_1",
     "school": "ОТИС",
     "ownership": "Хувийн",
@@ -10433,30 +10381,6 @@
     ],
     "min_score": null,
     "max_threshold": null,
-    "career_group": "Other",
-    "source_url": "https://www.ihsurguuli.com/surguuli/ufe"
-  },
-  {
-    "id": "ufe_17",
-    "school": "СЭЗИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Хөтөлбөрүүд шаардах хоёр хичээлээрээ 5 бүлэгт хуваагдана: математик ба англи хэл, нийгэм ба англи хэл, монгол хэл ба англи хэл, англи хэл ба ур чадварын шалгалт, нийгэм ба монгол хэл.",
-    "subjects": [],
-    "min_score": 510,
-    "max_threshold": 620,
-    "career_group": "Computer & Math",
-    "source_url": "https://www.ihsurguuli.com/surguuli/ufe"
-  },
-  {
-    "id": "ufe_18",
-    "school": "СЭЗИС",
-    "ownership": "Төрийн өмчит",
-    "city": "Улаанбаатар",
-    "program_name": "Онооны жагсаалтыг хоёр хичээлийн дундаж оноогоор эрэмбэлнэ. Тэнцвэл ЭЕШ-ын гүйцэтгэлийн хувь, дараа нь гэрчилгээний дундаж хэрэглэнэ (4.2.2, 4.2.3).",
-    "subjects": [],
-    "min_score": 500,
-    "max_threshold": 500,
     "career_group": "Other",
     "source_url": "https://www.ihsurguuli.com/surguuli/ufe"
   }

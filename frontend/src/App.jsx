@@ -245,6 +245,8 @@ export default function App() {
   // 1. Program filter & EESH state
   const [programs, setPrograms] = useState([])
   const [programsTotal, setProgramsTotal] = useState(0)
+  const [programsPage, setProgramsPage] = useState(1)
+  const PROGRAMS_PAGE_SIZE = 12
   const [ownershipFilter, setOwnershipFilter] = useState('Бүгд')
   const [cityFilter, setCityFilter] = useState('Бүгд')
   const [searchText, setSearchText] = useState('')
@@ -286,7 +288,8 @@ export default function App() {
       .catch(() => {})
   }, [])
 
-  const fetchFilteredPrograms = async (groupsOverride = null) => {
+  const fetchFilteredPrograms = async (groupsOverride = null, pageOverride = 1) => {
+    setProgramsPage(pageOverride)
     const groups =
       groupsOverride !== null
         ? groupsOverride
@@ -308,7 +311,8 @@ export default function App() {
           ownership: ownershipFilter,
           city: cityFilter,
           search: searchText,
-          limit: 9,
+          limit: PROGRAMS_PAGE_SIZE,
+          offset: (pageOverride - 1) * PROGRAMS_PAGE_SIZE,
         }),
       })
       if (res.ok) {
@@ -1016,6 +1020,39 @@ export default function App() {
                 )
               })}
             </div>
+
+            {programsTotal > PROGRAMS_PAGE_SIZE && (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+                <button
+                  className="btn-secondary"
+                  disabled={programsPage <= 1}
+                  onClick={() => {
+                    const nextP = Math.max(1, programsPage - 1)
+                    fetchFilteredPrograms(null, nextP)
+                    window.scrollTo({ top: 180, behavior: 'smooth' })
+                  }}
+                  style={{ padding: '8px 16px', opacity: programsPage <= 1 ? 0.45 : 1, cursor: programsPage <= 1 ? 'not-allowed' : 'pointer' }}
+                >
+                  ← Өмнөх
+                </button>
+                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#161E38', padding: '0 8px' }}>
+                  Хуудас {programsPage} / {Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)}
+                </span>
+                <button
+                  className="btn-secondary"
+                  disabled={programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)}
+                  onClick={() => {
+                    const maxP = Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)
+                    const nextP = Math.min(maxP, programsPage + 1)
+                    fetchFilteredPrograms(null, nextP)
+                    window.scrollTo({ top: 180, behavior: 'smooth' })
+                  }}
+                  style={{ padding: '8px 16px', opacity: programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE) ? 0.45 : 1, cursor: programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE) ? 'not-allowed' : 'pointer' }}
+                >
+                  Дараах →
+                </button>
+              </div>
+            )}
 
             {compareList.length > 0 && (
               <div className="compare-table-wrap" style={{ marginTop: 28 }}>
