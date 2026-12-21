@@ -1015,19 +1015,44 @@ body {
   align-items: center;
 }
 
+.filter-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+  background: #f4f5fa;
+  border: 1px solid #d5daf0;
+  border-radius: 12px;
+  padding: 6px 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.filter-search-wrap:focus-within {
+  border-color: #4767DB;
+  background: #ffffff;
+}
+
 .filter-input, .filter-select {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
+  border: 1px solid #d5daf0;
+  border-radius: 12px;
+  padding: 9px 14px;
   font-size: 0.86rem;
-  background: #fafbfc;
-  color: var(--text);
+  font-weight: 600;
+  background: #f4f5fa;
+  color: #161E38;
   outline: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.filter-select {
+  cursor: pointer;
 }
 
 .filter-input:focus, .filter-select:focus {
-  border-color: var(--teal);
+  border-color: #4767DB;
   background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(71, 103, 219, 0.12);
 }
 
 .eesh-grid {

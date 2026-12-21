@@ -161,10 +161,10 @@ const formatCleanText = (text) =>
     .replace(/^\s*\*\s+/gm, '• ')
     .replace(/\*/g, '')
 
-function RiasecRadar({ stats, activeDim }) {
+function RiasecRadar({ stats, activeDim, showPercent = false }) {
   const cx = 130
   const cy = 120
-  const rMax = 84
+  const rMax = 82
   const angles = DIMS.map((_, i) => (-90 + i * 60) * (Math.PI / 180))
 
   const getPoint = (valPct, idx) => {
@@ -175,7 +175,7 @@ function RiasecRadar({ stats, activeDim }) {
   const polyPoints = DIMS.map((d, i) => getPoint(stats[d] || 50, i).join(',')).join(' ')
 
   return (
-    <svg viewBox="0 0 260 245" style={{ width: '100%', maxWidth: 260, display: 'block', margin: '0 auto' }}>
+    <svg viewBox="-16 0 292 250" style={{ width: '100%', maxWidth: 292, display: 'block', margin: '0 auto', overflow: 'visible' }}>
       {[0.33, 0.66, 1].map((scale, sIdx) => {
         const ring = DIMS.map((_, i) => getPoint(scale * 100, i).join(',')).join(' ')
         return (
@@ -190,7 +190,8 @@ function RiasecRadar({ stats, activeDim }) {
       })}
       {DIMS.map((d, i) => {
         const [x, y] = getPoint(100, i)
-        const [lx, ly] = getPoint(122, i)
+        const [lx, ly] = getPoint(showPercent ? 127 : 122, i)
+        const pct = Math.round(stats[d] || 0)
         return (
           <g key={d}>
             <line x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
@@ -198,11 +199,11 @@ function RiasecRadar({ stats, activeDim }) {
               x={lx}
               y={ly + 4}
               textAnchor="middle"
-              fill={d === activeDim ? '#A3B1E4' : 'rgba(255,255,255,0.78)'}
-              fontSize="12"
+              fill={d === activeDim ? '#A3B1E4' : 'rgba(255,255,255,0.84)'}
+              fontSize={showPercent ? '11.5' : '12'}
               fontWeight={d === activeDim ? '900' : '600'}
             >
-              {d}
+              {showPercent ? `${d} · ${pct}%` : d}
             </text>
           </g>
         )
@@ -226,6 +227,171 @@ function RiasecRadar({ stats, activeDim }) {
         )
       })}
     </svg>
+  )
+}
+
+function ProgramCard({ p, isCompared, onToggleCompare, onAskAI, onRoadmap }) {
+  const subSummary = (p.subjects || []).slice(0, 2).join(', ') || 'Ерөнхий'
+  return (
+    <div className="uni-card-clean">
+      <div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+          <span className="uni-school-badge">{p.school}</span>
+          {p.eligible === true && <span className="elig-badge elig-yes">✓ Тэнцэнэ</span>}
+          {p.eligible === false && <span className="elig-badge elig-no">Оноо дутуу</span>}
+          {p.eligible === null && (
+            <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 600 }}>
+              {p.ownership}
+            </span>
+          )}
+        </div>
+
+        <div style={{ fontWeight: 800, fontSize: '1.08rem', color: '#161E38', lineHeight: 1.35, marginBottom: 8 }}>
+          {p.program_name}
+        </div>
+        <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+          Босго: <strong>{p.min_score ? `${p.min_score}+` : 'Шалгах'}</strong> · {subSummary}
+        </div>
+      </div>
+
+      <div className="uni-card-actions" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button
+          className={`uni-link-btn ${isCompared ? 'active' : ''}`}
+          onClick={() => onToggleCompare(p)}
+        >
+          <Scale size={14} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
+        </button>
+        {onRoadmap && (
+          <button className="uni-link-btn" onClick={() => onRoadmap(p)}>
+            <Map size={14} /> Замын зураг
+          </button>
+        )}
+        <button
+          className="uni-link-btn"
+          style={{ color: '#4767DB' }}
+          onClick={() => onAskAI(p)}
+        >
+          AI-аас асуух <ArrowRight size={14} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function ProgramFilterBar({
+  searchText,
+  setSearchText,
+  ownershipFilter,
+  setOwnershipFilter,
+  cityFilter,
+  setCityFilter,
+  showEeshPanel,
+  setShowEeshPanel,
+  eeshScores,
+  setEeshScores,
+  onFilter,
+}) {
+  const activeEeshCount = Object.values(eeshScores).filter((v) => String(v || '').trim() !== '').length
+  return (
+    <div className="uni-toolbar">
+      <div className="filter-row">
+        <div className="filter-search-wrap">
+          <Search size={16} color="#5c6584" />
+          <input
+            style={{ width: '100%', border: 'none', background: 'transparent', padding: '4px 2px', outline: 'none', fontSize: '0.88rem', color: '#161E38' }}
+            placeholder="Сургууль эсвэл хөтөлбөр хайх (ж.нь МУИС, програм)..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && onFilter()}
+          />
+        </div>
+        <select
+          className="filter-select"
+          value={ownershipFilter}
+          onChange={(e) => setOwnershipFilter(e.target.value)}
+        >
+          <option value="Бүгд">Өмч: Бүгд</option>
+          <option value="Төрийн өмчит">Төрийн өмчит</option>
+          <option value="Хувийн">Хувийн</option>
+        </select>
+        <select
+          className="filter-select"
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+        >
+          <option value="Бүгд">Байршил: Бүгд</option>
+          <option value="Улаанбаатар">Улаанбаатар</option>
+          <option value="Орон нутаг">Орон нутаг</option>
+        </select>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          style={{
+            borderRadius: 12,
+            borderColor: activeEeshCount > 0 ? '#4767DB' : undefined,
+            background: activeEeshCount > 0 ? '#EEF1FC' : undefined,
+          }}
+          onClick={() => setShowEeshPanel((v) => !v)}
+        >
+          ЭЕШ оноо{activeEeshCount > 0 ? ` (${activeEeshCount})` : ''} {showEeshPanel ? '▲' : '▾'}
+        </button>
+        <button
+          className="btn btn-teal btn-sm"
+          style={{ borderRadius: 12, padding: '9px 20px' }}
+          onClick={() => onFilter()}
+        >
+          Шүүх
+        </button>
+      </div>
+
+      {showEeshPanel && (
+        <div className="eesh-grid" style={{ paddingTop: 14, marginTop: 14, borderTop: '1px solid var(--border)' }}>
+          {EESH_SUBJECTS.map((sub) => (
+            <div key={sub} className="eesh-item">
+              <span>{sub} (ЭЕШ)</span>
+              <input
+                type="number"
+                min="200"
+                max="800"
+                placeholder="ж.нь 600"
+                value={eeshScores[sub] || ''}
+                onChange={(e) =>
+                  setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
+                }
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PaginationBar({ page, total, pageSize, onPageChange }) {
+  if (total <= pageSize) return null
+  const maxPage = Math.ceil(total / pageSize)
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
+      <button
+        className="btn-secondary"
+        disabled={page <= 1}
+        onClick={() => onPageChange(Math.max(1, page - 1))}
+        style={{ padding: '8px 16px', opacity: page <= 1 ? 0.45 : 1, cursor: page <= 1 ? 'not-allowed' : 'pointer' }}
+      >
+        ← Өмнөх
+      </button>
+      <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#161E38', padding: '0 8px' }}>
+        Хуудас {page} / {maxPage}
+      </span>
+      <button
+        className="btn-secondary"
+        disabled={page >= maxPage}
+        onClick={() => onPageChange(Math.min(maxPage, page + 1))}
+        style={{ padding: '8px 16px', opacity: page >= maxPage ? 0.45 : 1, cursor: page >= maxPage ? 'not-allowed' : 'pointer' }}
+      >
+        Дараах →
+      </button>
+    </div>
   )
 }
 
@@ -893,73 +1059,19 @@ export default function App() {
           </section>
 
           <div className="ce-section" style={{ marginTop: 32 }}>
-            <div className="uni-toolbar">
-              <div className="filter-row">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 220 }}>
-                  <Search size={16} color="#5c6584" />
-                  <input
-                    className="filter-input"
-                    style={{ width: '100%', border: 'none', background: 'transparent', padding: '6px 4px' }}
-                    placeholder="Сургууль эсвэл хөтөлбөр хайх (ж.нь МУИС, програм)..."
-                    value={searchText}
-                    onChange={(e) => setSearchText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && fetchFilteredPrograms()}
-                  />
-                </div>
-                <select
-                  className="filter-select"
-                  value={ownershipFilter}
-                  onChange={(e) => setOwnershipFilter(e.target.value)}
-                >
-                  <option value="Бүгд">Өмч: Бүгд</option>
-                  <option value="Төрийн өмчит">Төрийн өмчит</option>
-                  <option value="Хувийн">Хувийн</option>
-                </select>
-                <select
-                  className="filter-select"
-                  value={cityFilter}
-                  onChange={(e) => setCityFilter(e.target.value)}
-                >
-                  <option value="Бүгд">Байршил: Бүгд</option>
-                  <option value="Улаанбаатар">Улаанбаатар</option>
-                  <option value="Орон нутаг">Орон нутаг</option>
-                </select>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setShowEeshPanel((v) => !v)}
-                >
-                  ЭЕШ оноо {showEeshPanel ? '▲' : '▾'}
-                </button>
-                <button
-                  className="btn btn-teal btn-sm"
-                  style={{ borderRadius: 10, padding: '9px 18px' }}
-                  onClick={() => fetchFilteredPrograms()}
-                >
-                  Шүүх
-                </button>
-              </div>
-
-              {showEeshPanel && (
-                <div className="eesh-grid" style={{ paddingTop: 14, marginTop: 14, borderTop: '1px solid var(--border)' }}>
-                  {EESH_SUBJECTS.map((sub) => (
-                    <div key={sub} className="eesh-item">
-                      <span>{sub}</span>
-                      <input
-                        type="number"
-                        min="200"
-                        max="800"
-                        placeholder="Оноо"
-                        value={eeshScores[sub] || ''}
-                        onChange={(e) =>
-                          setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <ProgramFilterBar
+              searchText={searchText}
+              setSearchText={setSearchText}
+              ownershipFilter={ownershipFilter}
+              setOwnershipFilter={setOwnershipFilter}
+              cityFilter={cityFilter}
+              setCityFilter={setCityFilter}
+              showEeshPanel={showEeshPanel}
+              setShowEeshPanel={setShowEeshPanel}
+              eeshScores={eeshScores}
+              setEeshScores={setEeshScores}
+              onFilter={() => fetchFilteredPrograms(null, 1)}
+            />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <span style={{ fontSize: '0.88rem', color: 'var(--muted)', fontWeight: 600 }}>
@@ -973,86 +1085,29 @@ export default function App() {
             </div>
 
             <div className="uni-grid-clean">
-              {programs.map((p) => {
-                const isCompared = compareList.some((c) => c.id === p.id)
-                const subSummary = (p.subjects || []).slice(0, 2).join(', ') || 'Ерөнхий'
-                return (
-                  <div key={p.id} className="uni-card-clean">
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                        <span className="uni-school-badge">{p.school}</span>
-                        {p.eligible === true && <span className="elig-badge elig-yes">✓ Тэнцэнэ</span>}
-                        {p.eligible === false && <span className="elig-badge elig-no">Оноо дутуу</span>}
-                        {p.eligible === null && (
-                          <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 600 }}>
-                            {p.ownership}
-                          </span>
-                        )}
-                      </div>
-
-                      <div style={{ fontWeight: 800, fontSize: '1.08rem', color: '#161E38', lineHeight: 1.35, marginBottom: 8 }}>
-                        {p.program_name}
-                      </div>
-                      <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-                        Босго: <strong>{p.min_score ? `${p.min_score}+` : 'Шалгах'}</strong> · {subSummary}
-                      </div>
-                    </div>
-
-                    <div className="uni-card-actions">
-                      <button
-                        className={`uni-link-btn ${isCompared ? 'active' : ''}`}
-                        onClick={() => toggleCompare(p)}
-                      >
-                        <Scale size={14} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
-                      </button>
-                      <button
-                        className="uni-link-btn"
-                        style={{ color: '#4767DB' }}
-                        onClick={() => {
-                          openChatOnly()
-                          sendChat(`${p.school}-ийн "${p.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
-                        }}
-                      >
-                        AI-аас асуух <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
+              {programs.map((p) => (
+                <ProgramCard
+                  key={p.id}
+                  p={p}
+                  isCompared={compareList.some((c) => c.id === p.id)}
+                  onToggleCompare={toggleCompare}
+                  onAskAI={(prog) => {
+                    openChatOnly()
+                    sendChat(`${prog.school}-ийн "${prog.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноог тайлбарлаач?`)
+                  }}
+                />
+              ))}
             </div>
 
-            {programsTotal > PROGRAMS_PAGE_SIZE && (
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 28, flexWrap: 'wrap' }}>
-                <button
-                  className="btn-secondary"
-                  disabled={programsPage <= 1}
-                  onClick={() => {
-                    const nextP = Math.max(1, programsPage - 1)
-                    fetchFilteredPrograms(null, nextP)
-                    window.scrollTo({ top: 180, behavior: 'smooth' })
-                  }}
-                  style={{ padding: '8px 16px', opacity: programsPage <= 1 ? 0.45 : 1, cursor: programsPage <= 1 ? 'not-allowed' : 'pointer' }}
-                >
-                  ← Өмнөх
-                </button>
-                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#161E38', padding: '0 8px' }}>
-                  Хуудас {programsPage} / {Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)}
-                </span>
-                <button
-                  className="btn-secondary"
-                  disabled={programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)}
-                  onClick={() => {
-                    const maxP = Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE)
-                    const nextP = Math.min(maxP, programsPage + 1)
-                    fetchFilteredPrograms(null, nextP)
-                    window.scrollTo({ top: 180, behavior: 'smooth' })
-                  }}
-                  style={{ padding: '8px 16px', opacity: programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE) ? 0.45 : 1, cursor: programsPage >= Math.ceil(programsTotal / PROGRAMS_PAGE_SIZE) ? 'not-allowed' : 'pointer' }}
-                >
-                  Дараах →
-                </button>
-              </div>
-            )}
+            <PaginationBar
+              page={programsPage}
+              total={programsTotal}
+              pageSize={PROGRAMS_PAGE_SIZE}
+              onPageChange={(nextP) => {
+                fetchFilteredPrograms(null, nextP)
+                window.scrollTo({ top: 180, behavior: 'smooth' })
+              }}
+            />
 
             {compareList.length > 0 && (
               <div className="compare-table-wrap" style={{ marginTop: 28 }}>
@@ -1387,137 +1442,44 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="filter-panel">
-                <div className="filter-row">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 200 }}>
-                    <Search size={16} color="#6c7782" />
-                    <input
-                      className="filter-input"
-                      style={{ width: '100%' }}
-                      placeholder="Сургууль эсвэл хөтөлбөр хайх (ж.нь МУИС, програм)..."
-                      value={searchText}
-                      onChange={(e) => setSearchText(e.target.value)}
-                    />
-                  </div>
-                  <select
-                    className="filter-select"
-                    value={ownershipFilter}
-                    onChange={(e) => setOwnershipFilter(e.target.value)}
-                  >
-                    <option value="Бүгд">Өмч: Бүгд</option>
-                    <option value="Төрийн өмчит">Төрийн өмчит</option>
-                    <option value="Хувийн">Хувийн</option>
-                  </select>
-                  <select
-                    className="filter-select"
-                    value={cityFilter}
-                    onChange={(e) => setCityFilter(e.target.value)}
-                  >
-                    <option value="Бүгд">Байршил: Бүгд</option>
-                    <option value="Улаанбаатар">Улаанбаатар</option>
-                    <option value="Орон нутаг">Орон нутаг</option>
-                  </select>
-                  <button
-                    className="btn btn-teal btn-sm"
-                    style={{ borderRadius: 10, padding: '9px 16px' }}
-                    onClick={() => fetchFilteredPrograms()}
-                  >
-                    Шүүх
-                  </button>
-                </div>
+              <ProgramFilterBar
+                searchText={searchText}
+                setSearchText={setSearchText}
+                ownershipFilter={ownershipFilter}
+                setOwnershipFilter={setOwnershipFilter}
+                cityFilter={cityFilter}
+                setCityFilter={setCityFilter}
+                showEeshPanel={showEeshPanel}
+                setShowEeshPanel={setShowEeshPanel}
+                eeshScores={eeshScores}
+                setEeshScores={setEeshScores}
+                onFilter={() => fetchFilteredPrograms(null, 1)}
+              />
 
-                <div className="eesh-grid">
-                  {EESH_SUBJECTS.map((sub) => (
-                    <div key={sub} className="eesh-item">
-                      <span>{sub} (ЭЕШ)</span>
-                      <input
-                        type="number"
-                        min="200"
-                        max="800"
-                        placeholder="ж.нь 600"
-                        value={eeshScores[sub] || ''}
-                        onChange={(e) =>
-                          setEeshScores((prev) => ({ ...prev, [sub]: e.target.value }))
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
+              <div className="uni-grid-clean">
+                {programs.map((p) => (
+                  <ProgramCard
+                    key={p.id}
+                    p={p}
+                    isCompared={compareList.some((c) => c.id === p.id)}
+                    onToggleCompare={toggleCompare}
+                    onRoadmap={handleGenerateRoadmap}
+                    onAskAI={(prog) =>
+                      sendChat(
+                        `${prog.school}-ийн "${prog.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноо болон онцлогийг тайлбарлаач?`,
+                        true
+                      )
+                    }
+                  />
+                ))}
               </div>
 
-              <div className="ce-uni-grid">
-                {programs.map((p) => {
-                  const isCompared = compareList.some((c) => c.id === p.id)
-                  return (
-                    <div key={p.id} className="ce-uni-card">
-                      <div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: 8,
-                            marginBottom: 4,
-                          }}
-                        >
-                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--teal-dark)' }}>
-                            {p.school} · {p.ownership}
-                          </span>
-                          {p.eligible === true && (
-                            <span className="elig-badge elig-yes">✓ Тэнцэнэ</span>
-                          )}
-                          {p.eligible === false && (
-                            <span className="elig-badge elig-no">Оноо/хичээл дутуу</span>
-                          )}
-                        </div>
-                        <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: 4 }}>
-                          {p.program_name}
-                        </div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
-                          {p.career_group_mn} · Босго: {p.min_score ? `${p.min_score}+` : 'Шалгах'}
-                        </div>
-                        <div className="ce-uni-tags">
-                          {(p.subjects || []).slice(0, 4).map((s) => (
-                            <span key={s} className="ce-uni-tag">
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          style={{
-                            borderColor: isCompared ? 'var(--teal)' : undefined,
-                            background: isCompared ? 'var(--teal-soft)' : undefined,
-                          }}
-                          onClick={() => toggleCompare(p)}
-                        >
-                          <Scale size={13} /> {isCompared ? 'Сонгосон' : 'Харьцуулах'}
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() => handleGenerateRoadmap(p)}
-                        >
-                          <Map size={13} /> Замын зураг
-                        </button>
-                        <button
-                          className="btn btn-ghost btn-sm"
-                          onClick={() =>
-                            sendChat(
-                              `${p.school}-ийн "${p.program_name}" хөтөлбөрийн элсэлтийн журам, босго оноо болон онцлогийг тайлбарлаач?`,
-                              true
-                            )
-                          }
-                        >
-                          <MessageCircle size={13} /> Асуух
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
+              <PaginationBar
+                page={programsPage}
+                total={programsTotal}
+                pageSize={PROGRAMS_PAGE_SIZE}
+                onPageChange={(nextP) => fetchFilteredPrograms(null, nextP)}
+              />
 
               {/* Side-by-side Comparison Table */}
               {compareList.length > 0 && (
@@ -1648,13 +1610,36 @@ export default function App() {
           {/* 5. Personality Explained (RIASEC 6-axis) */}
           {prediction && (
             <section className="ce-section">
-              <div className="ce-explained-grid">
-                <div>
-                  <h2 className="ce-section-title">Таны сонирхол, хэв шинжийн тайлан</h2>
-                  <p className="ce-section-sub">
-                    Жон Холландын RIASEC 6 тэнхлэгээр таны давуу тал болон сонирхлын хувийг харуулж
-                    байна.
-                  </p>
+              <div style={{ marginBottom: 18 }}>
+                <h2 className="ce-section-title">Таны сонирхол, хэв шинжийн тайлан</h2>
+                <p className="ce-section-sub" style={{ marginBottom: 0 }}>
+                  Жон Холландын RIASEC 6 тэнхлэгээр таны давуу тал болон сонирхлын хувийг харуулж байна.
+                </p>
+              </div>
+              <div className="ce-explained-grid" style={{ alignItems: 'center' }}>
+                <div className="ed-visual-orb">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, opacity: 0.85, letterSpacing: '0.06em' }}>
+                      RIASEC ПРОФАЙЛ
+                    </span>
+                    <span
+                      style={{
+                        background: '#A3B1E4',
+                        color: '#161E38',
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        fontSize: '0.74rem',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {prediction.holland_code}
+                    </span>
+                  </div>
+                  <RiasecRadar
+                    stats={Object.fromEntries(DIMS.map((d) => [d, Math.round(((prediction.riasec_5[d] || 0) / 5) * 100)]))}
+                    activeDim={prediction.holland_code?.[0] || 'I'}
+                    showPercent
+                  />
                 </div>
 
                 <div className="card">
