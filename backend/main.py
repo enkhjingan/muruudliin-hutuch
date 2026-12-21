@@ -233,9 +233,59 @@ def hybrid_retrieve(query: str, top_k: int = 5) -> List[dict]:
     return results
 
 
+def find_relevant_programs(query: str, limit: int = 12) -> str:
+    q = query.lower()
+    # Expand common abbreviations/synonyms
+    school_aliases = {
+        "шутис": "ШУТИС", "must": "ШУТИС",
+        "муис": "МУИС", "num": "МУИС",
+        "ашуүис": "АШУҮИС", "mnums": "АШУҮИС",
+        "сэзис": "СЭЗИС", "ufe": "СЭЗИС",
+        "мубис": "МУБИС", "msue": "МУБИС",
+        "хааис": "ХААИС", "muls": "ХААИС",
+        "суис": "СУИС", "этүгэн": "Этүгэн",
+        "мандах": "Мандах", "отис": "ОТИС",
+        "мгтис": "МГТИС", "сити": "Сити",
+        "их засаг": "Их Засаг",
+    }
+    matched_schools = {v for k, v in school_aliases.items() if k in q}
+
+    tokens = set(re.findall(r"[а-яА-ЯөүёӨҮЁa-zA-Z0-9]{2,}", q))
+    if "it" in tokens or "ит" in tokens:
+        tokens.update(["програм", "программ", "мэдээлэл", "компьютер", "кибер", "сүлжээ", "өгөгдөл", "систем"])
+    if "анагаах" in tokens or "эмч" in tokens:
+        tokens.update(["анагаах", "эм", "сувилахуй", "шүд"])
+
+    scored = []
+    for p in PROGRAMS:
+        if matched_schools and p["school"] not in matched_schools:
+            continue
+        text = f"{p['school']} {p['program_name']} {p.get('career_group_mn', '')} {' '.join(p.get('subjects') or [])}".lower()
+        score = sum(2 if t in p["program_name"].lower() else 1 for t in tokens if t in text)
+        if matched_schools:
+            score += 2
+        if score > 0:
+            scored.append((score, p))
+
+    scored.sort(key=lambda x: (-x[0], -(x[1].get("min_score") or 0)))
+    seen = set()
+    lines = []
+    for _, p in scored:
+        key = (p["school"], p["program_name"])
+        if key in seen:
+            continue
+        seen.add(key)
+        subs = ", ".join(p.get("subjects") or [])
+        lines.append(f"- {p['school']} | {p['program_name']} | Босго оноо: {p.get('min_score') or 'Шалгах'} | ЭЕШ: {subs}")
+        if len(lines) >= limit:
+            break
+    return "\n".join(lines)
+
+
 @app.post("/chat")
 def chat(req: ChatRequest):
     retrieved = hybrid_retrieve(req.message, top_k=req.top_k)
+    programs_ctx = find_relevant_programs(req.message, limit=12)
 
     context_blocks = []
     seen_sources = {}
@@ -264,13 +314,9 @@ def chat(req: ChatRequest):
         "Чи бол Монголын сурагч, оюутнуудад мэргэжил болон их сургуулийн хөтөлбөр сонгоход "
         "тусалдаг 'Мөрөөдлийн Хөтөч' AI зөвлөх юм.\n"
         "ДҮРЭМ:\n"
-        "1. ЗӨВХӨН доор өгөгдсөн эх сурвалжууд болон хэрэглэгчийн профайлд тулгуурлан Монгол хэлээр "
-        "ойлгомжтой, найрсаг хариул.\n"
-        "2. Мэдээлэл авахдаа ЭХЛЭЭД албан ёсны их сургуулийн сайт/PDF (official_web, official_pdf)-ийг "
-        "үндэслэж хариул. Зөвхөн албан ёсны баримтад байхгүй нарийвчилсан хөтөлбөр, босго оноог "
-        "ihsurguuli.com эх сурвалжаас нөхөж ав.\n"
-        "3. Тоо баримт, босго оноо, ЭЕШ-ын хичээлийг зохиож бүү хэл — эх сурвалжид байхгүй бол "
-        "'Одоогийн мэдлэгийн санд энэ тодорхой мэдээлэл алга байна, албан ёсны сайтаас шалгаарай' гэж үнэнчээр хэл.\n"
+        "1. Доор өгөгдсөн Мэдлэгийн сангийн баримтууд, 654 хөтөлбөрийн мэдээллийн сан, хэрэглэгчийн профайл болон Google Search-ийн үр дүнд тулгуурлан Монгол хэлээр ойлгомжтой, найрсаг хариул.\n"
+        "2. Босго оноо, хөтөлбөрийн нэр, ЭЕШ-ын хичээлийг эхлээд доорх 'Хөтөлбөрийн сангийн тохирох бичлэгүүд' болон албан ёсны баримтаас авч тодорхой жагсааж өг.\n"
+        "3. Хэрэв доорх баримт ба хөтөлбөрийн санд байхгүй бол Google Search (must.edu.mn, num.edu.mn, elselt.edu.mn г.м.)-ээр шалгаад хариул; огт олдоогүй тохиолдолд л 'Албан ёсны сайтаас шалгаарай' гэж хэл.\n"
         "4. ХЭЗЭЭ Ч Markdown тэмдэгт (#, ###, *, **) бүү ашигла! Жагсаалт бичих бол энгийн '• ' эсвэл '1.' ашигла.\n"
         "5. Хариултын төгсгөлд 'Ашигласан эх сурвалж:' гэж дахин жагсаах шаардлагагүй (UI автоматаар эх сурвалжийн линк харуулна).\n"
     )
@@ -292,7 +338,8 @@ def chat(req: ChatRequest):
     learned_str = "\n".join(learned_blocks[:2])
     user_prompt = (
         f"{profile_str}\n"
-        f"Мэдлэгийн сангийн холбогдох хэсгүүд:\n" + "\n\n".join(context_blocks) + "\n"
+        + (f"Хөтөлбөрийн сангийн тохирох бичлэгүүд (654 хөтөлбөрөөс):\n{programs_ctx}\n\n" if programs_ctx else "")
+        + "Мэдлэгийн сангийн холбогдох хэсгүүд:\n" + "\n\n".join(context_blocks) + "\n"
         + (f"\n{learned_str}\n" if learned_str else "")
         + f"\nХэрэглэгчийн асуулт: {req.message}"
     )
