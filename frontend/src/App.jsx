@@ -754,7 +754,7 @@ export default function App() {
   }
 
   return (
-    <div>
+    <div className="app-shell">
       {/* Top Navbar (16Personalities multi-page + mega-dropdown style) */}
       <header className="topbar">
         <div className="topbar-inner">
